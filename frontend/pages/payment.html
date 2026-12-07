@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pembayaran - Thriftly</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .payment-container { max-width: 600px; margin: 2rem auto; }
+    .payment-card { background: white; padding: 2rem; border-radius: 8px; border: 1px solid #ddd; margin-bottom: 1.5rem; }
+    .payment-card h2 { margin-top: 0; font-size: 1.3rem; }
+    .info-group { margin-bottom: 1.5rem; padding: 1rem; background: #f9f9f9; border-radius: 4px; }
+    .info-label { font-size: 0.85rem; color: #666; }
+    .info-value { font-size: 1.1rem; font-weight: 600; }
+    .form-group { margin-bottom: 1rem; }
+    .form-group label { display: block; margin-bottom: 0.3rem; font-weight: 500; }
+    .form-group input { width: 100%; padding: 0.6rem; border: 1px solid #ddd; border-radius: 4px; }
+    .btn-upload { width: 100%; padding: 0.8rem; background: #000; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: 600; }
+    .btn-upload:hover { background: #333; }
+    .status { padding: 1rem; border-radius: 4px; text-align: center; }
+    .status.pending { background: #fff3cd; color: #856404; }
+    .status.paid { background: #d4edda; color: #155724; }
+    .error { color: #d32f2f; margin-top: 0.5rem; }
+  </style>
+</head>
+<body data-root="../">
+  <div id="navbar"></div>
+  <div class="container">
+    <div class="payment-container">
+      <div class="payment-card">
+        <h2>Upload Bukti Pembayaran</h2>
+        
+        <div id="order-info">
+          <div class="info-group">
+            <div class="info-label">Kode Pesanan</div>
+            <div class="info-value" id="order-code">-</div>
+          </div>
+          <div class="info-group">
+            <div class="info-label">Total Pembayaran</div>
+            <div class="info-value" id="order-total">-</div>
+          </div>
+          <div class="info-group">
+            <div class="info-label">Status</div>
+            <div class="status pending" id="order-status">Menunggu Pembayaran</div>
+          </div>
+        </div>
+
+        <hr style="margin: 2rem 0;">
+
+        <h3>Petunjuk Pembayaran</h3>
+        <ul style="font-size: 0.9rem; line-height: 1.8; color: #555;">
+          <li>Transfer ke rekening rekber kami sesuai total di atas</li>
+          <li>Ambil screenshot atau foto bukti transfer (ATM, mobile banking, atau e-wallet)</li>
+          <li>Upload foto bukti di bawah ini</li>
+          <li>Tunggu konfirmasi admin (biasanya < 1 jam)</li>
+        </ul>
+
+        <form id="form-payment">
+          <div class="form-group">
+            <label for="proof">Upload Bukti Transfer*</label>
+            <input id="proof" type="file" accept="image/*" required>
+          </div>
+          <button class="btn-upload" type="submit">Upload Bukti</button>
+          <div class="error" id="form-error"></div>
+        </form>
+      </div>
+
+      <div class="payment-card">
+        <h3>Pesanan Sebelumnya</h3>
+        <a href="./orders.html" class="link">← Lihat Semua Pesanan</a>
+      </div>
+    </div>
+  </div>
+  <div id="footer"></div>
+
+  <script src="../js/main.js"></script>
+  <script src="../js/payment.js"></script>
+</body>
+</html>
