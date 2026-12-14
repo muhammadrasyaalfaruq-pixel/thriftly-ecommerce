@@ -190,7 +190,8 @@ router.get('/admin/payments/pending', async (req, res) => {
        JOIN orders o ON o.id = p.order_id
        JOIN users u ON u.id = o.buyer_id
        JOIN stores s ON s.id = o.store_id
-       WHERE p.status = 'pending' ORDER BY p.id DESC`
+       WHERE p.status = 'pending' AND p.proof_image IS NOT NULL
+       ORDER BY p.id DESC`
     );
     res.json(rows);
   } catch (err) {
@@ -236,6 +237,49 @@ router.patch('/admin/payments/:paymentId/verify', async (req, res) => {
     res.status(500).json({ message: err.message });
   } finally {
     conn.release();
+  }
+});
+
+// === MANAJEMEN USERS (Tugas Dandi) ===
+
+// 9. GET: Ambil semua user
+router.get('/admin/users', async (req, res) => {
+  try {
+    const [rows] = await db.query('SELECT id, name, email, role, created_at FROM users ORDER BY id DESC');
+    res.json(rows);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// 10. PATCH: Ubah role user
+router.patch('/admin/users/:id/role', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { role } = req.body;
+    if (!['buyer', 'seller', 'admin'].includes(role)) {
+      return res.status(400).json({ message: 'Role tidak valid' });
+    }
+    const [result] = await db.query('UPDATE users SET role = ? WHERE id = ?', [role, id]);
+    if (!result.affectedRows) return res.status(404).json({ message: 'User tidak ditemukan' });
+    res.json({ message: 'Role user berhasil diperbarui' });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// 11. DELETE: Hapus user
+router.delete('/admin/users/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    if (Number(id) === req.user.id) {
+      return res.status(400).json({ message: 'Tidak dapat menghapus akun sendiri' });
+    }
+    const [result] = await db.query('DELETE FROM users WHERE id = ?', [id]);
+    if (!result.affectedRows) return res.status(404).json({ message: 'User tidak ditemukan' });
+    res.json({ message: 'User berhasil dihapus' });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
   }
 });
 
