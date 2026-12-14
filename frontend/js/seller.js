@@ -23,8 +23,37 @@ async function isiForm() {
       brand.map((b) => `<option value="${b.id}">${esc(b.name)}</option>`).join('');
   } catch (err) { toast(err.message); }
 
-  document.getElementById('form-produk').onsubmit = (e) => {
-    e.preventDefault();                                                  // belum dikirim ke server
-    toast('Simpan produk menyusul setelah UTS');
-  };
+document.getElementById('form-produk').onsubmit = async (e) => {
+  e.preventDefault();
+  const form = e.currentTarget;
+  const data = new FormData(form);
+  const files = document.getElementById('images').files;
+
+  if (!files.length) {
+    toast('Pilih minimal satu foto produk');
+    return;
+  }
+  if (files.length > 5) {
+    toast('Maksimal 5 foto produk');
+    return;
+  }
+
+  try {
+    const result = await api('/seller/products', {
+      method: 'POST',
+      body: data
+    });
+    toast(result.message || 'Produk berhasil ditambah');
+    form.reset();
+  } catch (err) {
+    toast(err.message);
+  }
+  const categoryId = form.elements.category_id.value;
+  data.set('is_negotiable', form.elements.is_negotiable.checked ? '1' : '0');
+
+if (!categoryId) {
+  toast('Pilih kategori produk terlebih dahulu');
+  return;
+}
+};
 }

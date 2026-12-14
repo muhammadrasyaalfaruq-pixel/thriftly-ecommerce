@@ -26,13 +26,20 @@ const Auth = {
 
 // 3. Pemanggil API. Contoh: api('/products') atau api('/cart', { method: 'POST', body: { ... } })
 async function api(path, opts = {}) {
-  const headers = { 'Content-Type': 'application/json' };
+  const isFormData = opts.body instanceof FormData;
+  const headers = {};
+
+  if (!isFormData) headers['Content-Type'] = 'application/json';
   if (Auth.token) headers.Authorization = 'Bearer ' + Auth.token;
+
   const res = await fetch(API + path, {
     ...opts,
     headers,
-    body: opts.body ? JSON.stringify(opts.body) : undefined,
+    body: opts.body
+      ? (isFormData ? opts.body : JSON.stringify(opts.body))
+      : undefined,
   });
+
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.message || 'Terjadi kesalahan');
   return data;
@@ -187,7 +194,8 @@ async function tambahKeranjang(idProduk) {
 const MENU_PANEL = {
   seller: { judul: 'Dashboard Penjual', menu: [
     ['dashboard', 'Ringkasan', 'seller/dashboard.html'],
-    ['produk', 'Tambah produk', 'seller/product-form.html'],
+    ['buka-toko', 'Buka Toko', 'seller/store.html'],
+    ['produk', 'Tambah Produk', 'seller/product-form.html'],
   ] },
   admin: { judul: 'Panel Admin', menu: [
     ['dashboard', 'Ringkasan', 'admin/dashboard.html'],
