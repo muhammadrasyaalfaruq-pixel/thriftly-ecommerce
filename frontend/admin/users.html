@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manajemen Pengguna - Thriftly Admin</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/panel.css">
+  <style>
+    .tbl { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+    .tbl th { background: #f5f5f5; padding: .8rem; text-align: left; border-bottom: 2px solid #ddd; }
+    .tbl td { padding: .8rem; border-bottom: 1px solid #ddd; }
+    .role-select { min-width: 110px; padding: .35rem; }
+    .danger { background: #c62828; color: #fff; }
+  </style>
+</head>
+<body data-root="../">
+  <div class="panel">
+    <aside id="panel-side" class="panel-side"></aside>
+    <section id="panel-isi" class="panel-main">
+      <div class="panel-head"><h1>Manajemen Pengguna</h1></div>
+      <div class="panel-card">
+        <h3>Daftar Pengguna</h3>
+        <table class="tbl">
+          <thead>
+            <tr><th>ID</th><th>Nama</th><th>Email</th><th>Role</th><th>Dibuat</th><th>Aksi</th></tr>
+          </thead>
+          <tbody id="tbl-users"><tr><td colspan="6" style="text-align:center;color:#999">Memuat data...</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  <script src="../js/main.js"></script>
+  <script src="../js/admin-users.js"></script>
+</body>
+</html>
