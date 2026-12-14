@@ -34,10 +34,12 @@
           <div><label class="lbl">Harga (Rp)</label><input class="field" name="price" type="number" min="0" placeholder="185000" required></div>
           <div class="cek"><input type="checkbox" name="is_negotiable" id="nego"><label for="nego">Bisa nego</label></div>
           <div class="penuh"><label class="lbl">Deskripsi</label><textarea class="area" name="description" placeholder="Kondisi, ukuran detail, dan kekurangan (kalau ada)"></textarea></div>
-          <div class="penuh"><div class="foto-box">Unggah foto produk (menyusul setelah UTS)</div></div>
+          <div class="penuh">
+          <label class="lbl" for="images">Foto produk</label>
+          <input class="field" id="images" name="images" type="file" accept="image/*" multiple required>
+          <small class="catatan">Pilih maksimal 5 foto. Foto pertama menjadi foto utama.</small>
         </div>
         <button class="btn">Simpan produk</button>
-        <div class="catatan">Tampilan form saja. Tombol simpan belum menyimpan data.</div>
       </form>
     </section>
   </div>
