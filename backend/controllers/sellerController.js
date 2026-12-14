@@ -33,8 +33,9 @@ exports.addProduct = async (req, res) => {
   const conn = await db.getConnection();
   try {
     const { category_id, brand_id, name, price, size, condition_label, description, is_negotiable } = req.body;
+    if (!category_id) return res.status(400).json({ message: 'Kategori produk wajib dipilih' });
+
     const [store] = await conn.query('SELECT id FROM stores WHERE user_id = ?', [req.user.id]);
-    
     if (!store[0]) return res.status(403).json({ message: 'Kamu belum punya toko' });
 
     await conn.beginTransaction();
@@ -42,7 +43,7 @@ exports.addProduct = async (req, res) => {
     const [prod] = await conn.query(
       `INSERT INTO products (store_id, category_id, brand_id, name, price, size, condition_label, description, is_negotiable, status, stock)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', 1)`,
-       [store[0].id, category_id, brand_id || null, name, price, size, condition_label, description, is_negotiable === '1' ? 1 : 0]        
+      [store[0].id, category_id, brand_id || null, name, price, size, condition_label, description, is_negotiable === '1' ? 1 : 0]
     );
 
     if (req.files && req.files.length > 0) {
@@ -96,7 +97,4 @@ exports.updateTracking = async (req, res) => {
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
-  if (!category_id) {
-  return res.status(400).json({ message: 'Kategori produk wajib dipilih' });
-}
 };
