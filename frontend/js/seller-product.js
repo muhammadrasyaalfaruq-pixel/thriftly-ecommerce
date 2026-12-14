@@ -12,7 +12,8 @@ if (renderPanel('seller', 'produk')) {
     formData.append('size', document.getElementById('size').value);
     formData.append('condition_label', document.getElementById('condition_label').value);
     formData.append('description', document.getElementById('description').value);
-    formData.append('is_negotiable', 1);
+    const negotiable = document.getElementById('nego')?.checked ?? false;
+    formData.set('is_negotiable', negotiable ? '1' : '0');
 
     const files = document.getElementById('images').files;
     for (let i = 0; i < files.length; i++) {

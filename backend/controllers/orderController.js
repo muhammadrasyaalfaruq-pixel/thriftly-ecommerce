@@ -67,6 +67,11 @@ exports.create = async (req, res) => {
        VALUES (?, ?, ?, ?, ?, ?, ?)`,
       [kode, req.user.id, storeId, addressId, kurir.nama, kurir.ongkir, subtotal + kurir.ongkir]
     );
+    await conn.query(
+      "INSERT INTO payments (order_id, method, amount, status) VALUES (?, 'transfer', ?, 'pending')",
+      [order.insertId, subtotal + kurir.ongkir]
+    );
+
     for (const it of items) {
       // Harga disimpan saat beli, lalu barang dikunci supaya tidak bisa dibeli orang lain
       await conn.query(
