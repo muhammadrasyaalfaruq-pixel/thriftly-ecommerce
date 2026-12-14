@@ -179,4 +179,64 @@ router.delete('/admin/brands/:id', async (req, res) => {
   }
 });
 
+// 7. GET: Daftar pembayaran yang menunggu konfirmasi admin
+router.get('/admin/payments/pending', async (req, res) => {
+  try {
+    const [rows] = await db.query(
+      `SELECT p.id AS payment_id, p.order_id, p.method, p.amount, p.status AS payment_status,
+              p.proof_image, p.paid_at, o.order_code, o.status AS order_status,
+              u.name AS buyer_name, s.name AS store_name
+       FROM payments p
+       JOIN orders o ON o.id = p.order_id
+       JOIN users u ON u.id = o.buyer_id
+       JOIN stores s ON s.id = o.store_id
+       WHERE p.status = 'pending' ORDER BY p.id DESC`
+    );
+    res.json(rows);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// 8. PATCH: Verifikasi (Approve / Reject) pembayaran oleh admin
+router.patch('/admin/payments/:paymentId/verify', async (req, res) => {
+  const conn = await db.getConnection();
+  try {
+    const { paymentId } = req.params;
+    const { action } = req.body; // 'approve' atau 'reject'
+
+    if (!['approve', 'reject'].includes(action)) {
+      return res.status(400).json({ message: 'Aksi tidak valid (gunakan approve atau reject)' });
+    }
+
+    await conn.beginTransaction();
+
+    const [pay] = await conn.query('SELECT * FROM payments WHERE id = ? FOR UPDATE', [paymentId]);
+    if (!pay[0]) {
+      await conn.rollback();
+      return res.status(404).json({ message: 'Data pembayaran tidak ditemukan' });
+    }
+
+    const payment = pay[0];
+
+    if (action === 'approve') {
+      // Ubah payment status jadi held (rekber ditahan) dan order jadi paid
+      await conn.query("UPDATE payments SET status = 'held' WHERE id = ?", [paymentId]);
+      await conn.query("UPDATE orders SET status = 'paid' WHERE id = ?", [payment.order_id]);
+      await conn.commit();
+      res.json({ message: 'Pembayaran disetujui. Pesanan kini berstatus Paid.' });
+    } else {
+      // Tolak pembayaran, reset bukti agar pembeli bisa upload ulang
+      await conn.query("UPDATE payments SET status = 'pending', proof_image = NULL WHERE id = ?", [paymentId]);
+      await conn.commit();
+      res.json({ message: 'Pembayaran ditolak. Pembeli diminta upload ulang bukti.' });
+    }
+  } catch (err) {
+    try { await conn.rollback(); } catch (e) {}
+    res.status(500).json({ message: err.message });
+  } finally {
+    conn.release();
+  }
+});
+
 module.exports = router;

@@ -201,6 +201,7 @@ const MENU_PANEL = {
     ['dashboard', 'Ringkasan', 'admin/dashboard.html'],
     ['kategori', 'Kategori', 'admin/categories.html'],
     ['merek', 'Merek', 'admin/brands.html'],
+    ['pembayaran', 'Konfirmasi Bayar', 'admin/payments.html'],
   ] },
 };
 

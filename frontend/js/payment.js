@@ -55,9 +55,9 @@
       if (!res.ok) throw new Error(data.message || 'Upload gagal');
 
       toast(data.message);
-      // Update tampilan status
-      document.getElementById('order-status').className = 'status paid';
-      document.getElementById('order-status').textContent = 'Sudah Dibayar ✓';
+      // Bukti sudah diterima, tetapi admin masih perlu memverifikasinya.
+      document.getElementById('order-status').className = 'status pending';
+      document.getElementById('order-status').textContent = 'Menunggu Konfirmasi Admin';
       // Disable form
       document.getElementById('proof').disabled = true;
       document.querySelector('.btn-upload').disabled = true;

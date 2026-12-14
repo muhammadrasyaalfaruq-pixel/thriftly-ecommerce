@@ -23,17 +23,24 @@ async function muat() {
       return;
     }
     isi.innerHTML = rows.map((o) => `
-      <a class="ord-card" href="${ROOT}pages/order-detail.html?id=${o.id}">
-        <img src="${esc(o.image || 'https://placehold.co/128x164?text=Thriftly')}" alt="">
-        <div class="info">
-          <b>${esc(o.order_code)}</b>
-          <div class="muted">${esc(o.store_name)} &middot; ${o.item_count} barang &middot; ${tanggal(o.created_at)}</div>
-        </div>
-        <div class="kanan">
-          <span class="badge ${esc(o.status)}">${STATUS[o.status] || esc(o.status)}</span>
-          <div><b>${rupiah(o.total_price)}</b></div>
-        </div>
-      </a>`).join('');
+  <div>
+    <a class="ord-card" href="${ROOT}pages/order-detail.html?id=${o.id}">
+      <img src="${esc(o.image || 'https://placehold.co/128x164?text=Thriftly')}" alt="">
+      <div class="info">
+        <b>${esc(o.order_code)}</b>
+        <div class="muted">${esc(o.store_name)} &middot; ${o.item_count} barang &middot; ${tanggal(o.created_at)}</div>
+      </div>
+      <div class="kanan">
+        <span class="badge ${esc(o.status)}">${STATUS[o.status] || esc(o.status)}</span>
+        <div><b>${rupiah(o.total_price)}</b></div>
+      </div>
+    </a>
+
+    ${o.status === 'pending_payment'
+      ? `<a href="${ROOT}pages/payment.html?orderId=${o.id}" class="btn" style="display:inline-block; margin:0 0 1rem 1rem;">Upload Bukti Bayar</a>`
+      : ''}
+  </div>
+`).join('');
   } catch (err) {
     isi.innerHTML = `<div class="kosong"><p>${esc(err.message)}</p></div>`;
   }

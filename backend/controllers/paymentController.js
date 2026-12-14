@@ -22,22 +22,17 @@ exports.uploadProof = async (req, res) => {
       return res.status(400).json({ message: 'Pesanan tidak menunggu pembayaran' });
     }
 
-    // Simpan bukti di tabel payments
+    // Simpan bukti. Pesanan tetap pending sampai admin memverifikasinya.
     await db.query(
-      'UPDATE payments SET proof_image = ?, status = "pending", paid_at = NOW() WHERE order_id = ?',
-      [proofImage, orderId]
+      `INSERT INTO payments (order_id, method, amount, status, proof_image, paid_at)
+       VALUES (?, 'transfer', ?, 'pending', ?, NOW())
+       ON DUPLICATE KEY UPDATE proof_image = VALUES(proof_image), status = 'pending', paid_at = NOW()`,
+      [orderId, order[0].total_price, proofImage]
     );
 
-    // Update status order jadi "paid" (langsung tanpa verifikasi admin, atau pending jika butuh verifikasi)
-    // Untuk UTS, langsung "paid" aja
-    await db.query(
-      'UPDATE orders SET status = "paid" WHERE id = ?',
-      [orderId]
-    );
-
-    res.json({ 
-      message: 'Bukti pembayaran berhasil diunggah. Pesanan diproses.',
-      status: 'paid'
+    res.json({
+      message: 'Bukti pembayaran berhasil diunggah. Menunggu konfirmasi admin.',
+      status: 'pending'
     });
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -49,8 +44,11 @@ exports.getStatus = async (req, res) => {
   try {
     const { orderId } = req.params;
     const [payment] = await db.query(
-      'SELECT id, method, amount, status, proof_image, paid_at FROM payments WHERE order_id = ?',
-      [orderId]
+      `SELECT p.id, p.method, p.amount, p.status, p.proof_image, p.paid_at
+       FROM payments p
+       JOIN orders o ON o.id = p.order_id
+       WHERE p.order_id = ? AND o.buyer_id = ?`,
+      [orderId, req.user.id]
     );
     if (!payment[0]) {
       return res.status(404).json({ message: 'Data pembayaran tidak ditemukan' });

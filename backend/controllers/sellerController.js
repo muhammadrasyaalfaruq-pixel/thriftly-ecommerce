@@ -88,11 +88,18 @@ exports.updateTracking = async (req, res) => {
   try {
     const { orderId } = req.params;
     const { tracking_number } = req.body;
-    
-    await db.query(
-      'UPDATE orders SET tracking_number = ?, status = "shipped" WHERE id = ?',
-      [tracking_number, orderId]
+    if (!tracking_number?.trim()) return res.status(400).json({ message: 'Nomor resi wajib diisi' });
+
+    const [result] = await db.query(
+      `UPDATE orders o
+       JOIN stores s ON s.id = o.store_id
+       SET o.tracking_number = ?, o.status = 'shipped'
+       WHERE o.id = ? AND s.user_id = ? AND o.status = 'paid'`,
+      [tracking_number.trim(), orderId, req.user.id]
     );
+    if (!result.affectedRows) {
+      return res.status(400).json({ message: 'Pesanan tidak ditemukan atau belum siap dikirim' });
+    }
     res.json({ message: 'Resi berhasil diupdate, status pesanan: Dikirim' });
   } catch (err) {
     res.status(500).json({ message: err.message });
