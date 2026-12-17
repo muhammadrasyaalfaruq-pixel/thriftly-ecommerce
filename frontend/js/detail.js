@@ -4,9 +4,47 @@ const idProduk = new URLSearchParams(location.search).get('id');   // dari alama
 const isi = document.getElementById('isi');
 
 // Tombol yang modulnya belum dibuat: minta login dulu, lalu beri tahu "segera hadir"
-function belumAda(nama) {
-  if (!Auth.token) return openAuth('login');
-  toast(nama + ' segera hadir');
+function ajukanNego(productId, hargaProduk) {
+  if (!Auth.token) {
+    openAuth('login');
+    return;
+  }
+
+  const harga = prompt(
+    `Masukkan harga tawaran.\nHarga produk: ${rupiah(hargaProduk)}`
+  );
+
+  if (harga === null) return;
+
+  const offerPrice = Number(harga);
+
+  if (!Number.isInteger(offerPrice) || offerPrice <= 0) {
+    toast('Harga tawaran harus berupa angka positif');
+    return;
+  }
+
+  if (offerPrice >= hargaProduk) {
+    toast('Harga tawaran harus lebih rendah dari harga produk');
+    return;
+  }
+
+  kirimNego(productId, offerPrice);
+}
+
+async function kirimNego(productId, offerPrice) {
+  try {
+    const result = await api('/offers', {
+      method: 'POST',
+      body: {
+        product_id: productId,
+        offer_price: offerPrice
+      }
+    });
+
+    toast(result.message);
+  } catch (err) {
+    toast(err.message);
+  }
 }
 
 async function muat() {
@@ -81,7 +119,9 @@ async function muat() {
       if (hasil !== null) { adaDiWishlist = hasil; gambarHati(); }
     };
     const nego = document.getElementById('btn-nego');
-    if (nego) nego.onclick = () => belumAda('Nego');
+    if (nego) {
+      nego.onclick = () => ajukanNego(p.id, p.price);
+    }
   } catch (err) {
     isi.innerHTML = `<p class="muted" style="padding:28px 0">${esc(err.message)}</p>`;
   }

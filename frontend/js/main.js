@@ -196,6 +196,7 @@ const MENU_PANEL = {
     ['dashboard', 'Ringkasan', 'seller/dashboard.html'],
     ['buka-toko', 'Buka Toko', 'seller/store.html'],
     ['produk', 'Tambah Produk', 'seller/product-form.html'],
+    ['nego', 'Tawaran Masuk', 'seller/offers.html'],
   ] },
   admin: { judul: 'Panel Admin', menu: [
     ['dashboard', 'Ringkasan', 'admin/dashboard.html'],
