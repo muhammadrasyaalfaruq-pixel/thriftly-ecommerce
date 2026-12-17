@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tawaran Masuk - Thriftly Seller</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/panel.css">
+  <style>
+    .offer-card { padding: 1rem; border: 1px solid #ddd; border-radius: 8px; margin-bottom: 1rem; }
+    .offer-actions { margin-top: 0.8rem; display: flex; gap: 0.5rem; }
+    .btn-acc { background: #2e7d32; color: white; }
+    .btn-rej { background: #c62828; color: white; }
+  </style>
+</head>
+<body data-root="../">
+  <div class="panel">
+    <aside id="panel-side" class="panel-side"></aside>
+    <section id="panel-isi" class="panel-main">
+      <div class="panel-head"><h1>Tawaran Masuk</h1></div>
+      <div class="panel-card">
+        <h3>Daftar Negosiasi Pembeli</h3>
+        <div id="list-nego"><p class="muted">Memuat data...</p></div>
+      </div>
+    </section>
+  </div>
+  <script src="../js/main.js"></script>
+  <script src="../js/seller-offers.js"></script>
+</body>
+</html>
