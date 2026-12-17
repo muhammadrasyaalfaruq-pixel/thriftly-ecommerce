@@ -65,4 +65,35 @@
       errEl.textContent = err.message;
     }
   };
+
+  // Handle tombol Midtrans Snap Popup
+  const btnMidtrans = document.getElementById('btn-midtrans');
+  if (btnMidtrans) {
+    btnMidtrans.onclick = async () => {
+      try {
+        const data = await api(`/orders/${orderId}/midtrans-token`);
+        if (!data.token) throw new Error('Token Midtrans tidak didapatkan');
+
+        // Buka Snap Popup Midtrans
+        window.snap.pay(data.token, {
+          onSuccess: function (result) {
+            toast('Pembayaran Midtrans berhasil!');
+            location.reload();
+          },
+          onPending: function (result) {
+            toast('Menunggu pembayaran Midtrans selesai.');
+            location.reload();
+          },
+          onError: function (result) {
+            toast('Pembayaran Midtrans gagal.');
+          },
+          onClose: function () {
+            toast('Popup pembayaran ditutup.');
+          }
+        });
+      } catch (err) {
+        toast('Gagal memproses Midtrans: ' + err.message);
+      }
+    };
+  }
 })();
