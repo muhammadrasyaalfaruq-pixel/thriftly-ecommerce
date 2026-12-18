@@ -13,6 +13,7 @@ const upload = multer({ storage });
 router.get('/seller/store', auth, c.getMyStore);
 router.post('/seller/store', auth, c.createStore);
 router.post('/seller/products', auth, upload.array('images', 5), c.addProduct);
+router.get('/seller/products', auth, c.getProducts);
 router.get('/seller/orders', auth, c.getOrders);
 router.patch('/seller/orders/:orderId/tracking', auth, c.updateTracking);
 

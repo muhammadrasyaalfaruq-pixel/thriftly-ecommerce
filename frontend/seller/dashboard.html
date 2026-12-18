@@ -11,27 +11,55 @@
 <body data-root="../" data-halaman="dashboard">
   <div class="panel">
     <aside id="panel-side" class="panel-side"></aside>
-    <section id="panel-isi" class="panel-main">
-      <div class="panel-head">
-        <h1 id="sapa">Dashboard</h1>
-        <a class="btn" href="./product-form.html">+ Tambah produk</a>
+    <section id="panel-isi" class="panel-main seller-dashboard">
+      <div class="panel-head seller-head">
+        <div>
+          <p class="seller-eyebrow">Ruang jualanmu</p>
+          <h1 id="sapa">Dashboard</h1>
+          <p class="seller-intro">Pantau produk dan pesanan tokomu dari satu tempat.</p>
+        </div>
+        <a class="btn seller-add" href="./product-form.html"><span aria-hidden="true">＋</span> Tambah produk</a>
       </div>
 
-      <div class="stat-grid">
-        <div class="stat"><span class="m">Produk aktif</span><b>24</b></div>
-        <div class="stat"><span class="m">Pesanan perlu dikirim</span><b>3</b></div>
-        <div class="stat"><span class="m">Penjualan bulan ini</span><b>Rp 2,4 jt</b></div>
+      <div class="seller-stats">
+        <article class="seller-stat seller-stat-featured">
+          <div class="seller-stat-top"><span>Penjualan bulan ini</span><span class="seller-stat-icon" aria-hidden="true">↗</span></div>
+          <strong id="seller-sales-total">—</strong>
+          <small>Total pesanan berstatus dibayar bulan ini</small>
+        </article>
+        <article class="seller-stat">
+          <div class="seller-stat-top"><span>Produk aktif</span><span class="seller-stat-icon" aria-hidden="true">◇</span></div>
+          <strong id="seller-active-products">—</strong>
+          <small>Produk tersedia di toko</small>
+        </article>
+        <article class="seller-stat seller-stat-alert">
+          <div class="seller-stat-top"><span>Perlu dikirim</span><span class="seller-stat-icon" aria-hidden="true">⌁</span></div>
+          <strong id="seller-needs-shipping">—</strong>
+          <small>Pesanan menunggu pengiriman</small>
+        </article>
       </div>
 
-      <div class="panel-card">
-        <h3>Produk terbaru</h3>
-        <table class="tbl">
-          <tr><th>Produk</th><th>Harga</th><th>Stok</th><th>Status</th></tr>
-          <tr><td>Champion Track Jacket 90s</td><td>Rp 185.000</td><td>1</td><td>Aktif</td></tr>
-          <tr><td>Uniqlo Flannel Kotak</td><td>Rp 95.000</td><td>1</td><td>Aktif</td></tr>
-          <tr><td>Adidas Jersey Retro 2018</td><td>Rp 150.000</td><td>0</td><td>Terjual</td></tr>
-        </table>
-        <div class="catatan">Angka dan tabel di atas masih contoh. Data toko asli dan fitur kelola produk menyusul setelah UTS.</div>
+      <div class="seller-content-grid">
+        <section class="panel-card seller-products">
+          <div class="seller-card-head">
+            <div><h2>Produk terbaru</h2><p>Produk terakhir yang ditambahkan ke tokomu</p></div>
+            <a href="./product-form.html" class="seller-text-link">Tambah produk <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="seller-table-wrap">
+            <table class="tbl seller-table" id="seller-products-table">
+              <thead><tr><th>Produk</th><th>Harga</th><th>Stok</th><th>Status</th></tr></thead>
+              <tbody><tr><td colspan="4" class="seller-table-message">Memuat produk tokomu...</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <aside class="seller-quick-panel">
+          <h2>Kelola tokomu</h2>
+          <p>Pilih yang ingin kamu kerjakan.</p>
+          <a href="./product-form.html" class="seller-quick-link"><span class="seller-quick-icon">＋</span><span><strong>Tambah produk</strong><small>Pasang barang baru</small></span><span class="seller-quick-arrow">↗</span></a>
+          <a href="./orders.html" class="seller-quick-link"><span class="seller-quick-icon">⌁</span><span><strong>Pesanan masuk</strong><small>Cek dan kirim pesanan</small></span><span class="seller-quick-arrow">↗</span></a>
+          <a href="./offers.html" class="seller-quick-link"><span class="seller-quick-icon">◇</span><span><strong>Tawaran pembeli</strong><small>Kelola negosiasi harga</small></span><span class="seller-quick-arrow">↗</span></a>
+        </aside>
       </div>
     </section>
   </div>

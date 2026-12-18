@@ -6,23 +6,43 @@
   <title>Tambah Produk - Thriftly</title>
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/panel.css">
-  <link rel="stylesheet" href="../css/seller.css">
 </head>
 <body data-root="../" data-halaman="produk">
   <div class="panel">
     <aside id="panel-side" class="panel-side"></aside>
     <section id="panel-isi" class="panel-main">
       <div class="panel-head">
-        <h1>Tambah produk</h1>
+        <div>
+          <p class="seller-eyebrow">Penjual</p>
+          <h1>Tambah Produk</h1>
+        </div>
         <a class="btn btn-outline" href="./dashboard.html">&larr; Kembali</a>
       </div>
 
-      <form class="panel-card" id="form-produk">
-        <div class="form-grid">
-          <div class="penuh"><label class="lbl">Nama produk</label><input class="field" name="name" placeholder="Contoh: Champion Track Jacket 90s" required></div>
-          <div><label class="lbl">Kategori</label><select class="sel" id="kategori" name="category_id" required></select></div>
-          <div><label class="lbl">Brand</label><select class="sel" id="brand" name="brand_id"></select></div>
-          <div><label class="lbl">Ukuran</label><input class="field" name="size" placeholder="S, M, L, 32, All size"></div>
+      <div class="panel-card" style="max-width: 880px;">
+        <div class="seller-card-head">
+          <div>
+            <h2>Formulir Produk</h2>
+            <p>Lengkapi detail produk untuk mulai dijual</p>
+          </div>
+        </div>
+        <form class="form-grid" id="form-produk">
+          <div class="penuh">
+            <label class="lbl">Nama Produk <span class="required">*</span></label>
+            <input class="field" name="name" placeholder="Contoh: Champion Track Jacket 90s" required>
+          </div>
+          <div>
+            <label class="lbl">Kategori <span class="required">*</span></label>
+            <select class="sel" id="kategori" name="category_id" required></select>
+          </div>
+          <div>
+            <label class="lbl">Brand</label>
+            <select class="sel" id="brand" name="brand_id"></select>
+          </div>
+          <div>
+            <label class="lbl">Ukuran</label>
+            <input class="field" name="size" placeholder="S, M, L, 32, All size">
+          </div>
           <div>
             <label class="lbl">Kondisi</label>
             <select class="sel" name="condition_label">
@@ -31,17 +51,30 @@
               <option value="fair">Cukup</option>
             </select>
           </div>
-          <div><label class="lbl">Harga (Rp)</label><input class="field" name="price" type="number" min="0" placeholder="185000" required></div>
-          <div class="cek"><input type="checkbox" name="is_negotiable" id="nego"><label for="nego">Bisa nego</label></div>
-          <div class="penuh"><label class="lbl">Deskripsi</label><textarea class="area" name="description" placeholder="Kondisi, ukuran detail, dan kekurangan (kalau ada)"></textarea></div>
+          <div>
+            <label class="lbl">Harga (Rp) <span class="required">*</span></label>
+            <input class="field" name="price" type="number" min="0" placeholder="185000" required>
+          </div>
+          <div class="cek">
+            <input type="checkbox" name="is_negotiable" id="nego">
+            <label for="nego">Bisa nego</label>
+          </div>
           <div class="penuh">
-            <label class="lbl" for="images">Foto produk</label>
+            <label class="lbl">Deskripsi</label>
+            <textarea class="area" name="description" placeholder="Kondisi, ukuran detail, dan kekurangan (kalau ada)"></textarea>
+          </div>
+          <div class="penuh">
+            <label class="lbl" for="images">Foto Produk <span class="required">*</span></label>
             <input class="field" id="images" name="images" type="file" accept="image/*" multiple required>
             <small class="catatan">Pilih maksimal 5 foto. Foto pertama menjadi foto utama.</small>
           </div>
+        </form>
+        <div class="form-btn" style="margin-top: 24px;">
+          <button class="btn" type="submit" form="form-produk">Simpan Produk</button>
+          <button class="btn btn-outline" type="reset" form="form-produk">Reset Form</button>
         </div>
-        <button class="btn">Simpan produk</button>
-      </form>
+        <div class="form-error" id="form-error"></div>
+      </div>
     </section>
   </div>
 

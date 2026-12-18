@@ -5,10 +5,69 @@ const halaman = document.body.dataset.halaman;
 if (renderPanel('seller', halaman)) {
   if (halaman === 'dashboard') {
     document.getElementById('sapa').textContent = 'Halo, ' + Auth.user.name.split(' ')[0];
+    muatDashboardSeller();
   } else if (halaman === 'produk') {
     isiForm();
   } else if (halaman === 'pesanan') {
     muatPesananSeller();
+  }
+}
+
+async function muatDashboardSeller() {
+  try {
+    // Ambil produk toko (ambil 5 terbaru untuk tabel, ambil semua untuk hitung aktif)
+    const [productsRes, ordersRes] = await Promise.all([
+      api('/seller/products'),
+      api('/seller/orders')
+    ]);
+
+    const products = productsRes || [];
+    const orders = ordersRes || [];
+
+    // Hitung statistik
+    const activeProducts = products.filter(p => p.status === 'active').length;
+    const needsShipping = orders.filter(o => o.status === 'paid').length;
+
+    // Penjualan bulan ini (total dari orders paid/shipped/delivered bulan ini)
+    const now = new Date();
+    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+    const salesThisMonth = orders
+      .filter(o => {
+        if (!o.created_at) return false;
+        const d = new Date(o.created_at);
+        return d >= startOfMonth && ['paid', 'shipped', 'delivered', 'completed'].includes(o.status);
+      })
+      .reduce((sum, o) => sum + (o.total_price || 0), 0);
+
+    // Update statistik
+    document.getElementById('seller-sales-total').textContent = rupiah(salesThisMonth);
+    document.getElementById('seller-active-products').textContent = activeProducts;
+    document.getElementById('seller-needs-shipping').textContent = needsShipping;
+
+    // Produk terbaru (5 terakhir)
+    const tbody = document.querySelector('#seller-products-table tbody');
+    const recentProducts = products.slice(0, 5);
+    if (tbody) {
+      if (!recentProducts.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="seller-table-message">Belum ada produk. <a href="./product-form.html">Tambah produk</a>.</td></tr>';
+      } else {
+        tbody.innerHTML = recentProducts.map(p => `
+          <tr>
+            <td><span class="seller-product-mark">${esc(p.name?.charAt(0) || '?').toUpperCase()}</span><strong>${esc(p.name)}</strong></td>
+            <td>${rupiah(p.price)}</td>
+            <td>${p.stock || 0}</td>
+            <td><span class="seller-status ${p.status === 'active' ? '' : 'seller-status-sold'}">${p.status === 'active' ? 'Aktif' : p.status}</span></td>
+          </tr>
+        `).join('');
+      }
+    }
+  } catch (err) {
+    console.error('Gagal muat dashboard seller:', err);
+    document.getElementById('seller-sales-total').textContent = 'Error';
+    document.getElementById('seller-active-products').textContent = 'Error';
+    document.getElementById('seller-needs-shipping').textContent = 'Error';
+    const tbody = document.querySelector('#seller-products-table tbody');
+    if (tbody) tbody.innerHTML = '<tr><td colspan="4" class="seller-table-message" style="color:var(--red);">Gagal memuat produk</td></tr>';
   }
 }
 

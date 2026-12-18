@@ -65,7 +65,26 @@ exports.addProduct = async (req, res) => {
   }
 };
 
-// 4. Daftar pesanan masuk ke toko
+// 4. Daftar produk milik toko
+exports.getProducts = async (req, res) => {
+  try {
+    const [rows] = await db.query(
+      `SELECT p.id, p.name, p.price, p.stock, p.status, p.created_at,
+              (SELECT image_url FROM product_images WHERE product_id = p.id
+               ORDER BY is_primary DESC, id LIMIT 1) AS image_url
+       FROM products p
+       JOIN stores s ON s.id = p.store_id
+       WHERE s.user_id = ?
+       ORDER BY p.created_at DESC`,
+      [req.user.id]
+    );
+    res.json(rows);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+// 5. Daftar pesanan masuk ke toko
 exports.getOrders = async (req, res) => {
   try {
     const [rows] = await db.query(

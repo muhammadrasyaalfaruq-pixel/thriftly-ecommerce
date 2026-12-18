@@ -11,27 +11,30 @@
   <div class="panel">
     <aside id="panel-side" class="panel-side"></aside>
     <section id="panel-isi" class="panel-main">
-      <div class="panel-head"><h1>Ringkasan</h1></div>
+      <div class="panel-head">
+        <div>
+          <h1>Ringkasan</h1>
+          <p class="seller-intro">Kelola data utama marketplace dari satu tempat.</p>
+        </div>
+      </div>
 
       <div class="stat-grid">
         <div class="stat"><span class="m">User</span><b>128</b></div>
         <div class="stat"><span class="m">Produk aktif</span><b id="stat-produk">-</b></div>
         <div class="stat"><span class="m">Pesanan bulan ini</span><b>57</b></div>
-        <div class="stat"><span class="m">Menunggu konfirmasi</span><b>3</b></div>
+        <div class="stat"><span class="m">Pembayaran perlu ditinjau</span><b id="stat-pending-payment">-</b></div>
       </div>
 
-      <div class="panel-card">
-        <h3>Pembayaran menunggu konfirmasi (rekber)</h3>
-        <table class="tbl">
-          <tr><th>Kode</th><th>Pembeli</th><th>Toko</th><th>Jumlah</th><th>Aksi</th></tr>
-          <tr><td><b>TH-1042</b></td><td>Fandi</td><td>Rasya Vintage</td><td>Rp 298.000</td>
-              <td><button class="btn" style="padding:5px 12px" data-menyusul>Konfirmasi</button> <button class="btn btn-outline" style="padding:5px 12px" data-menyusul>Tolak</button></td></tr>
-          <tr><td><b>TH-1041</b></td><td>Dandi</td><td>Rasya Vintage</td><td>Rp 150.000</td>
-              <td><button class="btn" style="padding:5px 12px" data-menyusul>Konfirmasi</button> <button class="btn btn-outline" style="padding:5px 12px" data-menyusul>Tolak</button></td></tr>
-          <tr><td><b>TH-1039</b></td><td>Apip</td><td>Rasya Vintage</td><td>Rp 220.000</td>
-              <td><button class="btn" style="padding:5px 12px" data-menyusul>Konfirmasi</button> <button class="btn btn-outline" style="padding:5px 12px" data-menyusul>Tolak</button></td></tr>
-        </table>
-        <div class="catatan">Data di atas contoh, kecuali "Produk aktif". Konfirmasi pembayaran dikerjakan setelah UTS.</div>
+      <div class="panel-card admin-quick-actions">
+        <div class="seller-card-head">
+          <div><h2>Kelola marketplace</h2><p>Akses cepat untuk pekerjaan admin yang paling sering dipakai.</p></div>
+        </div>
+        <div class="admin-action-grid">
+          <a class="admin-action" href="./categories.html"><span class="admin-action-icon">□</span><span><strong>Kategori</strong><small>Atur kategori dan subkategori</small></span><span aria-hidden="true">↗</span></a>
+          <a class="admin-action" href="./brands.html"><span class="admin-action-icon">◇</span><span><strong>Merek</strong><small>Kelola daftar brand</small></span><span aria-hidden="true">↗</span></a>
+          <a class="admin-action" href="./users.html"><span class="admin-action-icon">○</span><span><strong>Pengguna</strong><small>Lihat akun dan peran pengguna</small></span><span aria-hidden="true">↗</span></a>
+          <a class="admin-action" href="./payments.html"><span class="admin-action-icon">✓</span><span><strong>Konfirmasi Bayar</strong><small>Tinjau bukti pembayaran</small></span><span aria-hidden="true">↗</span></a>
+        </div>
       </div>
     </section>
   </div>
