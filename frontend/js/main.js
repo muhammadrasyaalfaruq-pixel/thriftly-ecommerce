@@ -66,8 +66,28 @@ function renderNavbar() {
     : `<button class="link" id="btn-login">Log in</button>
        <button class="btn" id="btn-daftar">Daftar</button>`;
 
+  // Tentukan kategori aktif dari URL
+  const params = new URLSearchParams(location.search);
+  const activeCategory = params.get('category') || (params.get('branded') ? 'branded' : '');
+  const isSale = params.get('sale');
+
+  // Ikon untuk setiap kategori
+  const icons = {
+    Wanita: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5c-3 0-5 2-5 4s2 4 5 4 5-2 5-4-2-4-5-4z"/><path d="M12 17v4"/><path d="M8 21h8"/></svg>',
+    Pria: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="3"/><path d="M12 10v8"/><path d="M8 21h8"/></svg>',
+    Branded: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg>',
+    Anak: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="2"/><path d="M12 8v6"/><path d="M8 16h8"/></svg>',
+    Hiburan: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2"/><path d="M8 14v-4h8v4"/></svg>'
+  };
+
   const kategori = ['Wanita', 'Pria', 'Branded', 'Anak', 'Hiburan']
-    .map((c) => `<a href="${ROOT}pages/products.html?${c === 'Branded' ? 'branded=1' : 'category=' + c.toLowerCase()}">${c}</a>`).join('');
+    .map((c) => {
+      const href = `${ROOT}pages/products.html?${c === 'Branded' ? 'branded=1' : 'category=' + c.toLowerCase()}`;
+      const isActive = (c === 'Branded' ? activeCategory === 'branded' : activeCategory === c.toLowerCase());
+      return `<a href="${href}" class="${isActive ? 'active' : ''}">${icons[c]} ${c}</a>`;
+    }).join('');
+
+  const saleClass = isSale ? 'active sale' : 'sale';
 
   document.getElementById('navbar').innerHTML = `
     <div class="container">
@@ -78,7 +98,7 @@ function renderNavbar() {
         </form>
         <div class="nav-actions">${kanan}</div>
       </div>
-      <nav class="nav-cats">${kategori}<a class="sale" href="${ROOT}pages/products.html?sale=1">Sale</a></nav>
+      <nav class="nav-cats">${kategori}<a class="${saleClass}" href="${ROOT}pages/products.html?sale=1">Sale</a></nav>
     </div>`;
 
   // Cari: pindah ke halaman daftar produk membawa kata kunci
@@ -149,6 +169,13 @@ function openAuth(mode) {
       tutup();
       renderNavbar();                                                 // navbar berubah jadi tampilan login
       toast(data.message);
+
+      // Redirect after login if there's a saved destination
+      const redirectUrl = sessionStorage.getItem('redirect_after_login');
+      if (redirectUrl) {
+        sessionStorage.removeItem('redirect_after_login');
+        setTimeout(() => { location.href = redirectUrl; }, 500);
+      }
     } catch (err) {
       box.querySelector('#err').textContent = err.message;            // tampilkan pesan error dari backend
     }
