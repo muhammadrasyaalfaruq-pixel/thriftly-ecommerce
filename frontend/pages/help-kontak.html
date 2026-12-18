@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hubungi Kami - Thriftly</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-root="../">
+  <div id="navbar"></div>
+
+  <main class="container">
+    <section class="help-hero">
+      <h1>Hubungi Kami</h1>
+      <p class="lead">Tim support Thriftly siap bantu — pilih saluran yang paling nyaman buat kamu</p>
+    </section>
+
+    <section class="help-section contact-cards">
+      <div class="contact-card">
+        <div class="contact-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-9.04 8.33A8.5 8.5 0 0 1 4.5 16.5L3 21l4.66-1.53A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.4 8.2c.2-.5.4-.5.7-.5h.5c.2 0 .4.1.5.4l.8 1.9c.1.3.1.5 0 .7l-.5.7c.6 1.2 1.5 2.1 2.7 2.7l.7-.5c.2-.1.4-.1.7 0l1.9.8c.3.1.4.3.4.5v.5c0 .3 0 .5-.5.7-.6.2-1.3.3-1.9.1-3.1-.9-5.5-3.3-6.4-6.4-.2-.6-.1-1.3.1-1.9z"/></svg>
+        </div>
+        <h3>WhatsApp Support</h3>
+        <p>Balasan paling cepat (jam kerja 09:00–21:00 WIB)</p>
+        <a href="https://wa.me/6287744417488?text=Halo%20Thriftly%2C%20saya%20butuh%20bantuan." target="_blank" rel="noopener noreferrer" class="btn btn-block">Chat via WhatsApp</a>
+      </div>
+
+      <div class="contact-card">
+        <div class="contact-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2"/><path d="M22 6L12 13L2 6"/></svg>
+        </div>
+        <h3>Email</h3>
+        <p>Untuk keluhan formal, verifikasi, atau mitra</p>
+        <a href="mailto:support@thriftly.id" class="btn btn-block btn-outline">Kirim Email</a>
+      </div>
+
+      <div class="contact-card">
+        <div class="contact-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+        </div>
+        <h3>Jam Operasional</h3>
+        <p>Senin–Sabtu: 09:00–21:00 WIB<br>Minggu &amp; Libur: 10:00–18:00 WIB</p>
+        <span class="badge-status">Online sekarang</span>
+      </div>
+    </section>
+
+    <section class="help-section">
+      <h2>Sebelum Hubungi, Cek Dulu:</h2>
+      <ul class="faq-quick">
+        <li><a href="../pages/help-beli.html">Cara Belanja</a></li>
+        <li><a href="../pages/help-jual.html">Cara Jual</a></li>
+        <li><a href="../pages/help-kembali.html">Kebijakan Pengembalian</a></li>
+        <li><a href="../pages/orders.html">Cek Status Pesanan</a></li>
+      </ul>
+    </section>
+
+    <section class="help-section">
+      <h2>Kirim Pesan Langsung</h2>
+      <form class="contact-form" id="contact-form">
+        <div class="field-row">
+          <div class="field-wrap">
+            <label for="nama">Nama Lengkap</label>
+            <input type="text" id="nama" name="nama" class="field" placeholder="Nama kamu" required>
+          </div>
+          <div class="field-wrap">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" class="field" placeholder="email@kamu.com" required>
+          </div>
+        </div>
+        <div class="field-wrap">
+          <label for="kategori">Kategori</label>
+          <select id="kategori" name="kategori" class="field" required>
+            <option value="">Pilih kategori</option>
+            <option value="order">Masalah Pesanan</option>
+            <option value="payment">Pembayaran / Refund</option>
+            <option value="seller">Akun Penjual / Verifikasi</option>
+            <option value="technical">Teknis / Bug</option>
+            <option value="other">Lainnya</option>
+          </select>
+        </div>
+        <div class="field-wrap">
+          <label for="pesan">Pesan</label>
+          <textarea id="pesan" name="pesan" class="field" rows="5" placeholder="Jelaskan detail masalah kamu..." required></textarea>
+        </div>
+        <button type="submit" class="btn btn-block">Kirim Pesan</button>
+      </form>
+    </section>
+
+    <section class="help-cta">
+      <p>Atau DM kami di <a href="https://www.instagram.com/thriftly.idn?knvt=NG84eG9lNG4xeHVn" target="_blank" rel="noopener noreferrer">Instagram @thriftly.idn</a> / <a href="https://x.com/Thriftlyidn" target="_blank" rel="noopener noreferrer">X @Thriftlyidn</a></p>
+    </section>
+  </main>
+
+  <div id="footer"></div>
+
+  <script src="../js/main.js"></script>
+  <script>
+    document.getElementById('contact-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = e.target.querySelector('button[type=submit]');
+      const original = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Mengirim...';
+      // Simulasi kirim (nanti ganti dengan API)
+      await new Promise(r => setTimeout(r, 1000));
+      btn.textContent = 'Terkirim!';
+      setTimeout(() => { btn.disabled = false; btn.textContent = original; e.target.reset(); }, 2000);
+    });
+  </script>
+</body>
+</html>
