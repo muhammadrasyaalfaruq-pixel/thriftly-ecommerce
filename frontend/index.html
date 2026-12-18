@@ -14,22 +14,86 @@
   <section class="hero">
     <div class="container">
       <div>
-        <div class="seg"><span class="on">Beli</span><span>Jual</span></div>
-        <h1>Thrift pilihan,<br>harga masuk akal.</h1>
-        <p>Temukan barang unik dari penjual terpercaya.</p>
-        <a class="btn" href="./pages/products.html">Belanja sekarang &rarr;</a>
+        <div class="seg" id="seg-switch">
+          <span class="active" data-mode="beli">Beli</span>
+          <span data-mode="jual">Jual</span>
+        </div>
+        <h1>Beli Thriftly,<br>Bekas? Justru berkelas.</h1>
+        <p>Berburu hidden gem, bukan barang pasaran.</p>
+        <a class="btn" href="./pages/products.html" id="cta-btn">Belanja sekarang &rarr;</a>
         <div class="info-cards">
-          <div><b>Ribuan barang</b>Siap dijelajahi</div>
-          <div><b>Belanja aman</b>Garansi Thriftly</div>
-          <div><b>Otomatis</b>Bayar &amp; kirim</div>
+          <div>
+            <i></i>
+            <b>1 juta+ barang</b>
+            Siap dijelajahi
+          </div>
+          <div>
+            <i></i>
+            <b>Belanja aman</b>
+            Garansi Thriftly
+          </div>
+          <div>
+            <i></i>
+            <b>Otomatis</b>
+            Bayar &amp; kirim
+          </div>
         </div>
       </div>
       <div class="collage" aria-hidden="true">
-        <div class="c c1"></div><div class="c c2"></div><div class="c c3"></div>
+        <div class="stack">
+          <div class="img-card c1">
+            <img src="https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?auto=format&fit=crop&w=400&q=80" alt="Vintage Jacket">
+          </div>
+          <div class="img-card c2">
+            <img src="https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=500&q=80" alt="Thrift Shirt">
+          </div>
+          <div class="img-card c3">
+            <img src="https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=400&q=80" alt="Retro Pants">
+          </div>
+        </div>
         <span class="badge">Bisa nego</span>
       </div>
     </div>
   </section>
+
+  <script>
+    // Hero Seg Switch (Beli/Jual) with slide animation + auth check
+    const seg = document.getElementById('seg-switch');
+    const ctaBtn = document.getElementById('cta-btn');
+    if (seg) {
+      seg.querySelectorAll('span').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const mode = btn.dataset.mode;
+          seg.classList.toggle('jual', mode === 'jual');
+          seg.querySelectorAll('span').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+          ctaBtn.href = mode === 'jual' ? './pages/sell.html' : './pages/products.html';
+          ctaBtn.innerHTML = mode === 'jual' ? 'Mulai jual sekarang &rarr;' : 'Belanja sekarang &rarr;';
+        });
+      });
+    }
+
+    // CTA click handler: check auth for Jual mode
+    if (ctaBtn) {
+      ctaBtn.addEventListener('click', (e) => {
+        const isJual = ctaBtn.href.includes('sell.html');
+        if (isJual) {
+          const token = localStorage.getItem('thriftly_token');
+          if (!token) {
+            e.preventDefault();
+            // Save intended destination
+            sessionStorage.setItem('redirect_after_login', './seller/dashboard.html');
+            // Open login modal
+            if (typeof openAuth === 'function') {
+              openAuth('login');
+            } else {
+              // Fallback: redirect to login page
+              location.href = './pages/login.html?redirect=' + encodeURIComponent('./seller/dashboard.html');
+            }
+          }
+        }
+      });
+    }
+  </script>
 
   <main class="container">
     <div class="section-title"><h2>Baru masuk</h2></div>
