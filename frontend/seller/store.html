@@ -6,37 +6,50 @@
   <title>Buka Toko - Thriftly</title>
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/panel.css">
-  <style>
-    .form-group { margin-bottom: 1rem; }
-    .form-group label { display: block; font-weight: 500; margin-bottom: 0.3rem; }
-    .form-group input, .form-group textarea { width: 100%; padding: 0.6rem; border: 1px solid #ddd; border-radius: 4px; }
-  </style>
 </head>
 <body data-root="../">
   <div class="panel">
     <aside id="panel-side" class="panel-side"></aside>
     <section id="panel-isi" class="panel-main">
-      <div class="panel-head"><h1>Buka Toko Baru</h1></div>
-      <div class="panel-card">
+      <div class="panel-head">
+        <div>
+          <p class="seller-eyebrow">Penjual</p>
+          <h1>Buka Toko Baru</h1>
+        </div>
+        <a class="btn btn-outline" href="./dashboard.html">&larr; Kembali</a>
+      </div>
+
+      <div class="panel-card" style="max-width: 720px;">
+        <div class="seller-card-head">
+          <div>
+            <h2>Daftarkan Toko</h2>
+            <p>Isi informasi toko kamu untuk mulai berjualan</p>
+          </div>
+        </div>
         <form id="form-store">
-          <div class="form-group">
-            <label for="name">Nama Toko*</label>
-            <input id="name" type="text" placeholder="Contoh: Rasya Vintage" required>
+          <div class="form-grid">
+            <div class="penuh">
+              <label class="lbl">Nama Toko <span class="required">*</span></label>
+              <input class="field" id="name" type="text" placeholder="Contoh: Rasya Vintage" required>
+            </div>
+            <div class="penuh">
+              <label class="lbl">Kota <span class="required">*</span></label>
+              <input class="field" id="city" type="text" placeholder="Contoh: Tangerang" required>
+            </div>
+            <div class="penuh">
+              <label class="lbl">Bio / Deskripsi Toko</label>
+              <textarea class="area" id="bio" rows="4" placeholder="Jelaskan toko thrift kamu, gaya koleksi, dan informasi lain yang ingin dibagikan ke pembeli..."></textarea>
+            </div>
           </div>
-          <div class="form-group">
-            <label for="city">Kota*</label>
-            <input id="city" type="text" placeholder="Contoh: Tangerang" required>
+          <div class="form-btn" style="margin-top: 24px;">
+            <button class="btn" type="submit">Daftarkan Toko</button>
           </div>
-          <div class="form-group">
-            <label for="bio">Bio / Deskripsi Toko</label>
-            <textarea id="bio" rows="4" placeholder="Jelaskan toko thrift kamu..."></textarea>
-          </div>
-          <button class="btn" type="submit">Daftarkan Toko</button>
           <div class="form-error" id="form-error"></div>
         </form>
       </div>
     </section>
   </div>
+
   <script src="../js/main.js"></script>
   <script src="../js/store-form.js"></script>
 </body>
