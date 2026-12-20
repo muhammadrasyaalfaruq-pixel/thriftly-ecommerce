@@ -6,6 +6,326 @@
   <title>Verifikasi Pembayaran - Thriftly Admin</title>
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/panel.css">
+  <style>
+    /* ===== Admin Konfirmasi Pembayaran — Premium Modern ===== */
+    .pay-desc {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .pay-stat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: #fff5f5;
+      border: 1px solid #fecaca;
+      color: var(--red);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .pay-stat-chip .chip-label { color: #991b1b; font-weight: 600; font-size: 12px; }
+
+    /* Empty state */
+    .pay-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 80px 20px;
+      color: var(--muted);
+    }
+    .pay-empty-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: #ecfdf5;
+      color: #10b981;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      font-weight: 800;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.18);
+    }
+    .pay-empty h2 {
+      margin: 0 0 8px;
+      font-size: 22px;
+      color: var(--ink);
+      font-weight: 800;
+    }
+    .pay-empty p { margin: 0 0 18px; font-size: 14px; }
+    .pay-empty-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--red);
+      font-weight: 700;
+      font-size: 14px;
+      transition: opacity .2s;
+    }
+    .pay-empty-link:hover { opacity: .8; }
+
+    /* List */
+    .pay-list-head {
+      display: grid;
+      grid-template-columns: 50px 160px 150px 140px 110px 110px 1fr 140px;
+      gap: 10px;
+      padding: 12px 16px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      border-bottom: 2px solid var(--line);
+      margin-bottom: 12px;
+    }
+    .pay-col { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pay-col-id, .pay-col-total, .pay-col-method { text-align: right; }
+    .pay-col-action { text-align: right; }
+
+    .pay-item {
+      display: grid;
+      grid-template-columns: 50px 160px 150px 140px 110px 110px 1fr 140px;
+      gap: 10px;
+      align-items: center;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      margin-bottom: 12px;
+      background: #fff;
+      transition: all .2s ease;
+    }
+    .pay-item:hover {
+      border-color: var(--ink);
+      box-shadow: 0 8px 24px rgba(0,0,0,.06);
+      transform: translateY(-2px);
+    }
+
+    .pay-item-head {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--soft);
+    }
+    .pay-item-meta { flex: 1; }
+    .pay-item-id { font-size: 13px; font-weight: 800; color: var(--ink); letter-spacing: 0.05em; }
+    .pay-item-order { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .pay-item-order strong { color: var(--ink); font-weight: 700; }
+
+    .pay-badge-pending {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #b45309;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .pay-badge-pending::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #d97706;
+      animation: payPulse 2s infinite;
+    }
+
+    .pay-item-row {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .pay-item-field { display: flex; flex-direction: column; gap: 4px; }
+    .pay-field-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .pay-field-value { font-size: 13px; color: var(--ink); font-weight: 500; }
+    .pay-total { font-weight: 700; color: var(--ink); font-size: 14px; }
+    .pay-method { font-size: 12px; font-weight: 600; color: var(--ink); }
+
+    .pay-item-proof {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+    }
+    .pay-item-proof .pay-field-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+    .pay-proof-wrap { position: relative; flex: 1; }
+    .pay-proof-link { display: block; position: relative; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); }
+    .pay-proof-img { width: 100%; height: 80px; object-fit: cover; display: block; transition: transform .2s; }
+    .pay-proof-link:hover .pay-proof-img { transform: scale(1.05); }
+    .pay-proof-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,.55);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity .2s;
+      border-radius: 10px;
+    }
+    .pay-proof-link:hover .pay-proof-overlay { opacity: 1; }
+    .pay-proof-empty {
+      color: var(--muted);
+      font-size: 12px;
+      font-style: italic;
+    }
+
+    .pay-item-actions {
+      grid-column: -1;
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+    .pay-btn {
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      transition: all .2s ease;
+      white-space: nowrap;
+    }
+    .pay-btn:disabled { opacity: .6; cursor: not-allowed; }
+    .pay-btn-approve {
+      background: #10b981;
+      color: #fff;
+    }
+    .pay-btn-approve:hover:not(:disabled) {
+      background: #059669;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, .3);
+      transform: translateY(-1px);
+    }
+    .pay-btn-reject {
+      background: #fecaca;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+    .pay-btn-reject:hover:not(:disabled) {
+      background: #fecaca;
+      color: #dc2626;
+      border-color: #fca5a5;
+      box-shadow: 0 4px 12px rgba(239, 68, 68, .15);
+      transform: translateY(-1px);
+    }
+
+    /* Toast */
+    .pay-toast {
+      position: fixed;
+      inset: auto 24px 24px auto;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(10px);
+      padding: 12px 20px;
+      border-radius: 12px;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      visibility: hidden;
+      transition: all .25s ease;
+      z-index: 100;
+      box-shadow: 0 8px 24px rgba(0,0,0,.15);
+    }
+    .pay-toast.show { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
+    .pay-toast.success { background: #10b981; }
+    .pay-toast.info { background: var(--ink); }
+
+    /* Skeleton */
+    .pay-skeleton {
+      display: grid;
+      grid-template-columns: 50px 160px 150px 140px 110px 110px 1fr 140px;
+      gap: 10px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+    .pay-skeleton-line {
+      height: 14px;
+      border-radius: 6px;
+      background: linear-gradient(90deg, #f0f0f0 25%, #e5e5e5 50%, #f0f0f0 75%);
+      background-size: 200% 100%;
+      animation: payShimmer 1.5s infinite;
+    }
+    .pay-skeleton-line:nth-child(2) { width: 70%; }
+    .pay-skeleton-line:nth-child(3) { width: 55%; }
+    .pay-skeleton-line:nth-child(4) { width: 40%; }
+
+    .pay-error {
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--muted);
+    }
+    .pay-error p { margin: 0 0 14px; font-size: 14px; font-weight: 600; color: var(--ink); }
+    .pay-retry {
+      padding: 10px 20px;
+      border-radius: 10px;
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pay-retry:hover { background: #1a1a1a; }
+
+    @keyframes payPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: .4; }
+    }
+    @keyframes payShimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    @media (max-width: 900px) {
+      .pay-list-head,
+      .pay-item {
+        grid-template-columns: 40px 120px 110px 100px 90px 90px 1fr 110px;
+        font-size: 12px;
+      }
+      .pay-item { padding: 12px; gap: 8px; }
+      .pay-item-row { grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+      .pay-item-actions { grid-column: -1; }
+      .pay-stat-chip { font-size: 12px; padding: 6px 12px; }
+    }
+  </style>
 </head>
 <body data-root="../">
   <div class="panel">
@@ -13,37 +333,45 @@
     <section id="panel-isi" class="panel-main">
       <div class="panel-head">
         <div>
-          <p class="seller-eyebrow">Operasional</p>
+          <p class="seller-eyebrow">Operasional · Konfirmasi Bayar</p>
           <h1>Verifikasi Pembayaran</h1>
+          <p class="pay-desc">Tinjau bukti transfer dari pembeli dan setujui atau tolak.</p>
+        </div>
+        <div class="pay-stat-chip">
+          <span class="chip-label">Menunggu ditinjau</span>
+          <b id="stat-pending-count">0</b>
         </div>
       </div>
 
-      <div class="panel-card seller-products">
-        <div class="seller-card-head">
-          <div>
-            <h2>Daftar Bukti Transfer Menunggu Konfirmasi</h2>
-            <p>Verifikasi bukti transfer dari pembeli</p>
+      <div id="pay-empty" class="pay-empty" style="display: none;">
+        <div class="pay-empty-icon">✓</div>
+        <h2>Semua pembayaran sudah diverifikasi</h2>
+        <p>Tidak ada bukti transfer yang menunggu konfirmasi admin.</p>
+        <a href="dashboard.html" class="pay-empty-link">Kembali ke Dashboard <span aria-hidden>→</span></a>
+      </div>
+
+      <div id="pay-list" class="pay-list">
+        <div class="pay-list-head">
+          <div class="pay-col pay-col-id">ID</div>
+          <div class="pay-col pay-col-order">Pesanan</div>
+          <div class="pay-col pay-col-buyer">Pembeli</div>
+          <div class="pay-col pay-col-store">Toko</div>
+          <div class="pay-col pay-col-total">Total</div>
+          <div class="pay-col pay-col-method">Metode</div>
+          <div class="pay-col pay-col-proof">Bukti Transfer</div>
+          <div class="pay-col pay-col-action">Aksi</div>
+        </div>
+        <div class="pay-list-body" id="pay-body">
+          <div class="pay-skeleton" id="pay-skeleton">
+            <div class="pay-skeleton-line"></div>
+            <div class="pay-skeleton-line"></div>
+            <div class="pay-skeleton-line"></div>
+            <div class="pay-skeleton-line"></div>
           </div>
         </div>
-        <div class="seller-table-wrap">
-          <table class="seller-table" id="tbl-payments">
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Kode Pesanan</th>
-                <th>Pembeli</th>
-                <th>Toko</th>
-                <th>Total</th>
-                <th>Bukti</th>
-                <th>Aksi</th>
-              </tr>
-            </thead>
-            <tbody id="tbl-body">
-              <tr><td colspan="7" class="seller-table-message">Memuat data...</td></tr>
-            </tbody>
-          </table>
-        </div>
       </div>
+
+      <div id="pay-toast" class="pay-toast"></div>
     </section>
   </div>
 

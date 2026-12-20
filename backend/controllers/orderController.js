@@ -68,9 +68,39 @@ exports.create = async (req, res) => {
       [kode, req.user.id, storeId, addressId, kurir.nama, kurir.ongkir, subtotal + kurir.ongkir]
     );
     await conn.query(
-      "INSERT INTO payments (order_id, method, amount, status) VALUES (?, 'transfer', ?, 'pending')",
-      [order.insertId, subtotal + kurir.ongkir]
+      "INSERT INTO payments (order_id, method, amount, status) VALUES (?, ?, ?, 'pending')",
+      [order.insertId, req.body.payment_method || 'cod', subtotal + kurir.ongkir]
     );
+
+    // Get snap token for non-COD payments
+    let snapToken = null;
+    if (req.body.payment_method && req.body.payment_method !== 'cod') {
+      const Midtrans = require('midtrans-client');
+      const snap = new Midtrans.Snap({
+        isProduction: process.env.MIDTRANS_IS_PRODUCTION === 'true',
+        serverKey: process.env.MIDTRANS_SERVER_KEY,
+        clientKey: process.env.MIDTRANS_CLIENT_KEY
+      });
+      const [user] = await conn.query('SELECT name, email, phone FROM users WHERE id = ?', [req.user.id]);
+      const parameter = {
+        transaction_details: {
+          order_id: `${kode}-${order.insertId}`,
+          gross_amount: subtotal + kurir.ongkir
+        },
+        customer_details: {
+          first_name: user[0]?.name || 'User',
+          email: user[0]?.email || '',
+          phone: user[0]?.phone || '08123456789'
+        },
+        enabled_payments: ['gopay', 'shopeepay', 'ovo', 'dana', 'linkaja', 'bca_va', 'bni_va', 'bri_va', 'mandiri_va', 'permata_va', 'qris'],
+        callbacks: {
+          finish: `${process.env.FRONTEND_URL || 'http://localhost:3000'}/pages/payment.html?order_id=${order.insertId}&method=midtrans`
+        }
+      };
+      const transaction = await snap.createTransaction(parameter);
+      snapToken = transaction.token;
+      redirectUrl = transaction.redirect_url;
+    }
 
     for (const it of items) {
       // Harga disimpan saat beli, lalu barang dikunci supaya tidak bisa dibeli orang lain
@@ -89,6 +119,8 @@ exports.create = async (req, res) => {
     res.status(201).json({
       message: 'Pesanan dibuat',
       order: { id: order.insertId, order_code: kode, total_price: subtotal + kurir.ongkir, status: 'pending_payment' },
+      snap_token: snapToken,
+      redirect_url: redirectUrl
     });
   } catch (err) {
     try { await conn.rollback(); } catch (e) { /* belum ada transaksi */ }

@@ -2,85 +2,847 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Pembayaran - Thriftly</title>
   <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/order.css">
   <style>
-    .payment-container { max-width: 600px; margin: 2rem auto; }
-    .payment-card { background: white; padding: 2rem; border-radius: 8px; border: 1px solid #ddd; margin-bottom: 1.5rem; }
-    .payment-card h2 { margin-top: 0; font-size: 1.3rem; }
-    .info-group { margin-bottom: 1.5rem; padding: 1rem; background: #f9f9f9; border-radius: 4px; }
-    .info-label { font-size: 0.85rem; color: #666; }
-    .info-value { font-size: 1.1rem; font-weight: 600; }
-    .form-group { margin-bottom: 1rem; }
-    .form-group label { display: block; margin-bottom: 0.3rem; font-weight: 500; }
-    .form-group input { width: 100%; padding: 0.6rem; border: 1px solid #ddd; border-radius: 4px; }
-    .btn-upload { width: 100%; padding: 0.8rem; background: #000; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: 600; }
-    .btn-upload:hover { background: #333; }
-    .status { padding: 1rem; border-radius: 4px; text-align: center; }
-    .status.pending { background: #fff3cd; color: #856404; }
-    .status.paid { background: #d4edda; color: #155724; }
-    .error { color: #d32f2f; margin-top: 0.5rem; }
+    /* ===== Payment Page Premium Modern ===== */
+    :root {
+      --pay-ink: var(--ink, #111827);
+      --pay-soft: var(--soft, #f3f4f6);
+      --pay-line: var(--line, #e5e7eb);
+      --pay-muted: var(--muted, #6b7280);
+      --pay-red: var(--red, #dc2626);
+      --pay-green: #16a34a;
+      --pay-blue: #2563eb;
+      --pay-accent: #f59e0b; /* emas/amber untuk accent subtle */
+    }
+    :root {
+      --pay-ink: var(--ink, #111827);
+      --pay-soft: var(--soft, #f3f4f6);
+      --pay-line: var(--line, #e5e7eb);
+      --pay-muted: var(--muted, #6b7280);
+      --pay-red: var(--red, #dc2626);
+      --pay-green: #16a34a;
+      --pay-blue: #2563eb;
+    }
+
+    .pay-page {
+      max-width: 560px;
+      margin: 48px auto;
+      padding: 0 20px;
+    }
+
+    .pay-card {
+      background: #fff;
+      border: 1px solid var(--pay-line);
+      border-radius: 24px;
+      padding: 40px 32px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 10px 30px rgba(0,0,0,0.06);
+    }
+
+    .pay-header { text-align: center; margin-bottom: 32px; }
+
+    .pay-status-icon {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    .pay-status-icon.pending { background: #fef3c7; color: #b45309; }
+    .pay-status-icon.paid { background: #dcfce7; color: #15803d; }
+    .pay-status-icon.uploaded { background: #dbeafe; color: #1d4ed8; }
+
+    .pay-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .pay-badge.pending { background: #fef3c7; color: #b45309; }
+    .pay-badge.paid { background: #dcfce7; color: #15803d; }
+    .pay-badge.uploaded { background: #dbeafe; color: #1d4ed8; }
+
+    .pay-title {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--pay-ink);
+      margin: 0 0 10px;
+      letter-spacing: -0.02em;
+    }
+
+    .pay-subtitle {
+      font-size: 15px;
+      color: var(--pay-muted);
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    .pay-content { margin-bottom: 32px; }
+
+    /* Order info */
+    .pay-order-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+      padding: 16px;
+      background: var(--pay-soft);
+      border-radius: 14px;
+      border: 1px solid var(--pay-line);
+    }
+    .pay-order-info .icon { width: 32px; height: 32px; border-radius: 8px; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 16px; border: 1px solid var(--pay-line); }
+    .pay-order-info .text { flex: 1; min-width: 0; }
+    .pay-order-info .code { font-size: 14px; font-weight: 700; color: var(--pay-ink); letter-spacing: 0.05em; }
+    .pay-order-info .label { font-size: 12px; color: var(--pay-muted); margin-top: 2px; }
+
+    /* QR / VA / E-Wallet sections */
+    .pay-qr {
+      width: 220px;
+      height: 220px;
+      margin: 0 auto 20px;
+      border-radius: 20px;
+      background: #f0f0f0;
+      border: 2px solid #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    .pay-qr img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .pay-qr-placeholder {
+      width: 100%; height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--pay-muted);
+      font-size: 13px;
+    }
+    .pay-qr-placeholder svg { width: 40px; height: 40px; margin-bottom: 10px; color: var(--pay-line); }
+
+    .pay-va-box {
+      background: var(--pay-soft);
+      border: 1px solid var(--pay-line);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+    .pay-va-box p { margin: 0 0 16px; font-size: 13px; color: var(--pay-muted); }
+    .pay-va-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      border-bottom: 1px solid var(--pay-line);
+    }
+    .pay-va-item:last-child { border-bottom: none; }
+    .pay-va-bank { font-size: 13px; color: var(--pay-muted); width: 110px; }
+    .pay-va-number { font-size: 20px; font-weight: 800; color: var(--pay-ink); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.05em; }
+
+    /* Upload zone */
+    .pay-upload-section { margin-top: 32px; }
+    .pay-upload-section h3 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--pay-ink);
+      margin: 0 0 8px;
+    }
+    .pay-upload-section p { font-size: 13px; color: var(--pay-muted); margin: 0 0 20px; }
+
+    .pay-drop-zone {
+      border: 2px dashed var(--pay-line);
+      border-radius: 20px;
+      padding: 40px 20px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+      text-align: center;
+      background: #fff;
+      min-height: 180px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+    .pay-drop-zone:hover { border-color: var(--pay-ink); background: var(--pay-soft); }
+    .pay-drop-zone.drag-over { border-color: var(--pay-ink); background: var(--pay-soft); transform: scale(1.01); }
+    .pay-drop-zone.uploading { border-color: var(--pay-ink); background: var(--pay-soft); pointer-events: none; }
+    .pay-drop-zone input { display: none; }
+
+    .pay-drop-content { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+    .pay-drop-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      background: var(--pay-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--pay-muted);
+      transition: color 0.2s;
+    }
+    .pay-drop-zone:hover .pay-drop-icon { color: var(--pay-ink); background: var(--pay-line); }
+    .pay-drop-text { font-size: 15px; font-weight: 700; color: var(--pay-ink); line-height: 1.4; }
+    .pay-drop-hint { font-size: 12px; color: var(--pay-muted); line-height: 1.4; }
+
+    .pay-preview {
+      margin-top: 16px;
+      text-align: center;
+      animation: fadeIn 0.3s ease;
+    }
+    .pay-preview img {
+      max-width: 200px;
+      max-height: 200px;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+      border: 1px solid var(--pay-line);
+    }
+    .pay-preview .meta { margin-top: 10px; font-size: 12px; color: var(--pay-muted); }
+
+    .pay-btn {
+      width: 100%;
+      padding: 16px 24px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .pay-btn-primary { background: var(--pay-ink); color: #fff; }
+    .pay-btn-primary:not(:disabled):hover { opacity: 0.95; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+    .pay-btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .pay-btn-outline { background: transparent; color: var(--pay-ink); border: 1px solid var(--pay-line); }
+    .pay-btn-outline:hover { border-color: var(--pay-ink); background: var(--pay-soft); }
+    .pay-btn-block { width: 100%; }
+
+    .pay-msg { margin-top: 14px; font-size: 13px; color: var(--pay-muted); min-height: 20px; }
+
+    /* Midtrans button */
+    .pay-midtrans-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 16px 24px;
+      background: var(--pay-ink);
+      color: #fff;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      border: none;
+      cursor: pointer;
+    }
+    .pay-midtrans-btn:hover { opacity: 0.95; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+    .pay-midtrans-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .pay-divider {
+      height: 1px;
+      background: var(--pay-line);
+      margin: 24px 0;
+    }
+
+    /* Manual check */
+    .pay-manual-check { margin-top: 24px; text-align: center; }
+    .pay-manual-check .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 14px 20px;
+      background: transparent;
+      color: var(--pay-ink);
+      border: 1px solid var(--pay-line);
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .pay-manual-check .btn-outline:hover { border-color: var(--pay-ink); background: var(--pay-soft); }
+
+    /* Success screen */
+    .pay-success {
+      display: none;
+      text-align: center;
+      animation: pop 0.5s cubic-bezier(0.17, 0.89, 0.32, 1.49);
+    }
+    .pay-success .icon { width: 80px; height: 80px; margin: 0 auto 24px; border-radius: 50%; background: #dcfce7; color: #15803d; display: flex; align-items: center; justify-content: center; font-size: 36px; box-shadow: 0 8px 24px rgba(22, 163, 74, 0.25); }
+    .pay-success .checkmark-circle { animation: checkmarkDraw 0.6s ease forwards; }
+    @keyframes checkmarkDraw {
+      0% { stroke-dashoffset: 69; }
+      100% { stroke-dashoffset: 0; }
+    }
+    .pay-badge.uploaded { background: #dbeafe; color: #1d4ed8; }
+    .pay-success h2 { font-size: 24px; font-weight: 800; color: var(--pay-ink); margin: 0 0 10px; letter-spacing: -0.02em; }
+    .pay-success p { font-size: 15px; color: var(--pay-muted); margin: 0 0 28px; line-height: 1.5; }
+
+    .pay-footer-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--pay-red);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14px;
+      transition: opacity 0.2s;
+    }
+    .pay-footer-link:hover { opacity: 0.8; }
+
+    /* Already paid (Midtrans auto) - still show upload form, not a dead end */
+    .pay-paid-hint {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 24px;
+      padding: 14px 18px;
+      background: #dcfce7;
+      border: 1px solid #bbf7d0;
+      border-radius: 12px;
+      color: #15803d;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0.9); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Responsive */
+    @media (max-width: 640px) {
+      .pay-page { margin: 24px auto; padding: 0 16px; }
+      .pay-card { padding: 28px 20px; border-radius: 20px; }
+      .pay-title { font-size: 22px; }
+      .pay-qr { width: 180px; height: 180px; }
+    }
   </style>
 </head>
 <body data-root="../">
   <div id="navbar"></div>
-  <div class="container">
-    <div class="payment-container">
-      <div class="payment-card">
-        <h2>Upload Bukti Pembayaran</h2>
-        
-        <div id="order-info">
-          <div class="info-group">
-            <div class="info-label">Kode Pesanan</div>
-            <div class="info-value" id="order-code">-</div>
-          </div>
-          <div class="info-group">
-            <div class="info-label">Total Pembayaran</div>
-            <div class="info-value" id="order-total">-</div>
-          </div>
-          <div class="info-group">
-            <div class="info-label">Status</div>
-            <div class="status pending" id="order-status">Menunggu Pembayaran</div>
-          </div>
+
+  <main class="pay-page" id="isi">
+    <div class="pay-card">
+      <div class="pay-header">
+        <div class="pay-status-icon pending" id="status-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20m-5-5l5 5 5-5"/></svg>
         </div>
-
-        <hr style="margin: 2rem 0;">
-
-        <h3>Petunjuk Pembayaran</h3>
-        <ul style="font-size: 0.9rem; line-height: 1.8; color: #555;">
-          <li>Transfer ke rekening rekber kami sesuai total di atas</li>
-          <li>Ambil screenshot atau foto bukti transfer (ATM, mobile banking, atau e-wallet)</li>
-          <li>Upload foto bukti di bawah ini</li>
-          <li>Tunggu konfirmasi admin (biasanya < 1 jam)</li>
-        </ul>
-
-        <form id="form-payment">
-          <div class="form-group">
-            <label for="proof">Upload Bukti Transfer*</label>
-            <input id="proof" type="file" accept="image/*" required>
-          </div>
-          <button class="btn-upload" type="submit">Upload Bukti</button>
-          <div class="error" id="form-error"></div>
-        </form>
-
-        <hr style="margin: 2rem 0;">
-
-        <h3>Atau Bayar Instan dengan Midtrans</h3>
-        <button id="btn-midtrans" class="btn-upload" style="background: #0085ff; margin-top: 1rem;">Bayar via Midtrans (QRIS / VA / E-Wallet)</button>
+        <div class="pay-badge pending" id="status-badge">Menunggu Pembayaran</div>
+        <h2 class="pay-title" id="title">Memuat...</h2>
+        <p class="pay-subtitle" id="subtitle">Selesaikan pembayaranmu agar barang tidak diambil orang lain.</p>
       </div>
 
-      <div class="payment-card">
-        <h3>Pesanan Sebelumnya</h3>
-        <a href="./orders.html" class="link">← Lihat Semua Pesanan</a>
+      <div class="pay-order-info" id="order-info" style="display: none;">
+        <div class="icon">#</div>
+        <div class="text">
+          <div class="code" id="order-code">TH-...</div>
+          <div class="label">Nomor pesanan</div>
+        </div>
+      </div>
+
+      <div id="payment-content"></div>
+
+      <div id="manual-check-container" class="pay-manual-check" style="display: none;">
+        <button class="btn-outline" id="btn-manual-check">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>
+          Cek Status Pembayaran ke Midtrans
+        </button>
       </div>
     </div>
-  </div>
+
+    <!-- Success screen after upload proof -->
+    <div class="pay-success" id="success-screen">
+      <div class="icon">
+        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <circle class="checkmark-circle" cx="12" cy="12" r="11" stroke="#15803d" stroke-dasharray="69" stroke-dashoffset="69" fill="none"/>
+          <polyline points="20 6 9 17 4 12" stroke="#15803d" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="pay-badge uploaded">Bukti Terkirim</div>
+      <h2 class="pay-title">Bukti Pembayaran Terkirim!</h2>
+      <p class="pay-subtitle">Admin akan memverifikasi pembayaranmu dalam 1×24 jam.</p>
+      <a class="pay-footer-link" href="orders.html">Cek Status Pesanan <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+    </div>
+  </main>
+
   <div id="footer"></div>
 
   <script src="../js/main.js"></script>
-  <!-- Midtrans Snap JS -->
-  <script src="https://app.sandbox.midtrans.com/snap/snap.js" data-client-key="SB-Mid-client-lhl7Q7Y33fapXlHU"></script>
-  <script src="../js/payment.js"></script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const urlOrderId = params.get('order_id') || params.get('orderId');
+    let method = params.get('method');
+    let snapToken = params.get('snap_token');
+
+    // order_id bisa berupa order_code (TH-...) dari URL Midtrans, atau angka DB.
+    // Pakai pending_order_id (numeric) dari sessionStorage untuk API; fallback ke URL.
+    let orderId = sessionStorage.getItem('pending_order_id') || urlOrderId;
+    if (!method) method = sessionStorage.getItem('pending_order_method');
+    if (!snapToken) snapToken = sessionStorage.getItem('pending_order_token');
+
+    const box = document.getElementById('payment-content');
+    const title = document.getElementById('title');
+    const subtitle = document.getElementById('subtitle');
+    const statusIcon = document.getElementById('status-icon');
+    const statusBadge = document.getElementById('status-badge');
+    const orderInfo = document.getElementById('order-info');
+    const orderCode = document.getElementById('order-code');
+
+    async function init() {
+      if (!orderId) {
+        box.innerHTML = '<p style="text-align:center; color:var(--muted); padding:24px;">Pesanan tidak ditemukan.</p>';
+        return;
+      }
+
+      // Tampilkan info pesanan
+      orderInfo.style.display = 'flex';
+      orderCode.textContent = sessionStorage.getItem('pending_order_code') || orderId;
+
+      // Sinkron status ke Midtrans dulu (webhook nggak bisa ke localhost)
+      try {
+        await api('/orders/' + orderId + '/midtrans-check');
+      } catch (e) {
+        // abaikan error, lanjut cek status lokal
+      }
+
+      // Then, check payment status
+      await checkPaymentStatus();
+
+      if (method === 'qris') {
+        title.textContent = 'Scan QRIS';
+        subtitle.textContent = 'Bisa bayar pakai GoPay, OVO, Dana, LinkAja, atau m-Banking.';
+        renderQRIS();
+      } else if (method === 'va') {
+        title.textContent = 'Virtual Account';
+        subtitle.textContent = 'Transfer via BCA, BNI, BRI, Mandiri, atau Permata.';
+        await renderVA();
+      } else if (method === 'ewallet') {
+        title.textContent = 'E-Wallet';
+        subtitle.textContent = 'Bisa bayar pakai GoPay, ShopeePay, OVO, Dana, atau LinkAja.';
+        renderEWallet();
+      }
+
+      // Tombol cek status manual (untuk testing tanpa webhook)
+      if (method !== 'cod') {
+        document.getElementById('manual-check-container').style.display = 'block';
+        document.getElementById('btn-manual-check').onclick = async () => {
+          const btn = document.getElementById('btn-manual-check');
+          btn.disabled = true;
+          btn.textContent = 'Memeriksa...';
+          try {
+            const res = await api('/orders/' + orderId + '/midtrans-check');
+            toast(res.message);
+            await checkPaymentStatus(true);
+          } catch (e) {
+            toast(e.message);
+          } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg> Cek Status Pembayaran ke Midtrans';
+          }
+        };
+      }
+
+      // Start polling untuk deteksi perubahan status
+      startStatusCheck();
+    }
+
+    // Render form upload bukti (pilih di checkout QRIS/VA/E-Wallet / Midtrans)
+    function renderUploadForm() {
+      box.innerHTML = `
+        <h3 style="font-size: 15px; font-weight: 700; color: var(--pay-ink); margin: 0 0 8px;">Upload Bukti Pembayaran</h3>
+        <p style="font-size: 13px; color: var(--pay-muted); margin: 0 0 20px;">Sudah bayar? Kirim foto bukti transfer/screenshot biar admin bisa konfirmasi.</p>
+        <label class="pay-drop-zone" id="drop-zone">
+          <input type="file" id="file-bukti" accept="image/*">
+          <div class="pay-drop-content">
+            <div class="pay-drop-icon" id="drop-icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            </div>
+            <div class="pay-drop-text">Drag & drop atau klik untuk pilih foto bukti</div>
+            <div class="pay-drop-hint">JPG, PNG maks. 5MB</div>
+          </div>
+          <div class="pay-preview" id="preview" style="display: none;"></div>
+        </label>
+        <button class="pay-btn pay-btn-primary" id="btn-kirim-bukti" style="margin-top: 16px; display: none;">Kirim Bukti</button>
+        <p id="msg-upload" class="pay-msg"></p>
+      `;
+      setupUpload();
+    }
+
+    let statusCheckInterval = null;
+
+    async function checkPaymentStatus(showToast = false) {
+      try {
+        const res = await api('/orders/' + orderId + '/payment');
+        const payment = res;
+        console.log('Payment status check:', payment);
+
+        if (payment.proof_image) {
+          // Bukti sudah diupload
+          showSuccessScreen();
+          stopStatusCheck();
+          return;
+        }
+
+        const isPaid = payment.status === 'paid' || payment.status === 'held' || payment.status === 'settlement' ||
+                       payment.order_status === 'paid' || payment.order_status === 'settlement';
+
+        if (isPaid) {
+          // Pembayaran selesai via Midtrans - tampilkan form upload bukti
+          renderUploadForm();
+          stopStatusCheck();
+          return;
+        }
+
+        // Update badge berdasarkan status pembayaran
+        if (payment.status === 'pending') {
+          statusBadge.textContent = 'Menunggu Pembayaran';
+          statusBadge.className = 'pay-badge pending';
+          statusIcon.className = 'pay-status-icon pending';
+        }
+
+        if (showToast) {
+          toast('Status: ' + (payment.status || 'pending'));
+        }
+      } catch (e) {
+        console.error('Failed to check payment status:', e);
+      }
+    }
+
+    let checkCount = 0;
+    function startStatusCheck() {
+      statusCheckInterval = setInterval(() => {
+        checkCount++;
+        checkPaymentStatus(false);
+        if (checkCount >= 15) {
+          clearInterval(statusCheckInterval);
+          statusCheckInterval = setInterval(() => checkPaymentStatus(false), 5000);
+        }
+      }, 2000);
+    }
+
+    function stopStatusCheck() {
+      if (statusCheckInterval) {
+        clearInterval(statusCheckInterval);
+        statusCheckInterval = null;
+      }
+    }
+
+    // Cek lagi saat halaman terlihat (user kembali dari Midtrans)
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        checkPaymentStatus(true);
+      }
+    });
+
+    window.addEventListener('focus', () => {
+      checkPaymentStatus(true);
+    });
+
+    function showSuccessScreen() {
+      document.getElementById('payment-content').style.display = 'none';
+      document.getElementById('status-icon').style.display = 'none';
+      document.getElementById('status-badge').style.display = 'none';
+      document.getElementById('title').style.display = 'none';
+      document.getElementById('subtitle').style.display = 'none';
+      document.getElementById('order-info').style.display = 'none';
+      document.getElementById('manual-check-container').style.display = 'none';
+      document.getElementById('success-screen').style.display = 'block';
+    }
+
+    function renderQRIS() {
+      box.innerHTML = `
+        <div class="pay-qr" id="qr-box">
+          <div class="pay-qr-placeholder">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="6" y="6" width="5" height="5" rx="1"/><rect x="13" y="6" width="5" height="5" rx="1"/><rect x="6" y="13" width="5" height="5" rx="1"/><rect x="13" y="13" width="5" height="5" rx="1"/></svg>
+            <div>Tampilkan QR Midtrans...</div>
+          </div>
+        </div>
+        <p class="pay-subtitle" style="font-size: 13px; margin-bottom: 24px;">Scan QR dengan aplikasi e-wallet/banking favoritmu.</p>
+        <button class="pay-midtrans-btn" id="btn-midtrans" onclick="return false;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          Buka Pembayaran QRIS
+        </button>
+        <div class="pay-divider"></div>
+        <div class="pay-upload-section">
+          <h3>Upload Bukti Pembayaran</h3>
+          <p>Sudah bayar? Kirim foto bukti transfer/screenshot biar admin bisa konfirmasi.</p>
+          <label class="pay-drop-zone" id="drop-zone">
+            <input type="file" id="file-bukti" accept="image/*">
+            <div class="pay-drop-content">
+              <div class="pay-drop-icon" id="drop-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              </div>
+              <div class="pay-drop-text">Drag & drop atau klik untuk pilih foto bukti</div>
+              <div class="pay-drop-hint">JPG, PNG maks. 5MB</div>
+            </div>
+            <div class="pay-preview" id="preview" style="display: none;"></div>
+          </label>
+          <button class="pay-btn pay-btn-primary" id="btn-kirim-bukti" style="margin-top: 16px; display: none;">Kirim Bukti</button>
+          <p id="msg-upload" class="pay-msg"></p>
+        </div>
+      `;
+      setupMidtransButton('qris');
+      setupUpload();
+    }
+
+    async function renderVA() {
+      box.innerHTML = `
+        <div class="pay-va-box" id="va-box">
+          <p>Memuat nomor VA...</p>
+        </div>
+        <button class="pay-midtrans-btn" id="btn-midtrans" style="margin-bottom: 24px; display: none;" onclick="return false;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          Buka Halaman VA
+        </button>
+        <div class="pay-divider"></div>
+        <div class="pay-upload-section">
+          <h3>Upload Bukti Transfer</h3>
+          <p>Sudah transfer? Kirim foto bukti transfer biar admin bisa konfirmasi.</p>
+          <label class="pay-drop-zone" id="drop-zone">
+            <input type="file" id="file-bukti" accept="image/*">
+            <div class="pay-drop-content">
+              <div class="pay-drop-icon" id="drop-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              </div>
+              <div class="pay-drop-text">Drag & drop atau klik untuk pilih foto bukti</div>
+              <div class="pay-drop-hint">JPG, PNG maks. 5MB</div>
+            </div>
+            <div class="pay-preview" id="preview" style="display: none;"></div>
+          </label>
+          <button class="pay-btn pay-btn-primary" id="btn-kirim-bukti" style="margin-top: 16px; display: none;">Kirim Bukti</button>
+          <p id="msg-upload" class="pay-msg"></p>
+        </div>
+      `;
+      await loadVANumber();
+      setupMidtransButton('va');
+      setupUpload();
+    }
+
+    function renderEWallet() {
+      box.innerHTML = `
+        <div class="pay-qr" id="qr-box">
+          <div class="pay-qr-placeholder">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></svg>
+            <div>Pilih e-wallet favoritmu...</div>
+          </div>
+        </div>
+        <p class="pay-subtitle" style="font-size: 13px; margin-bottom: 24px;">Pilih e-wallet favoritmu di halaman pembayaran.</p>
+        <button class="pay-midtrans-btn" id="btn-midtrans" onclick="return false;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          Buka Pembayaran E-Wallet
+        </button>
+        <div class="pay-divider"></div>
+        <div class="pay-upload-section">
+          <h3>Upload Bukti Pembayaran</h3>
+          <p>Sudah bayar? Kirim screenshot bukti biar admin bisa konfirmasi.</p>
+          <label class="pay-drop-zone" id="drop-zone">
+            <input type="file" id="file-bukti" accept="image/*">
+            <div class="pay-drop-content">
+              <div class="pay-drop-icon" id="drop-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              </div>
+              <div class="pay-drop-text">Drag & drop atau klik untuk pilih screenshot</div>
+              <div class="pay-drop-hint">JPG, PNG maks. 5MB</div>
+            </div>
+            <div class="pay-preview" id="preview" style="display: none;"></div>
+          </label>
+          <button class="pay-btn pay-btn-primary" id="btn-kirim-bukti" style="margin-top: 16px; display: none;">Kirim Bukti</button>
+          <p id="msg-upload" class="pay-msg"></p>
+        </div>
+      `;
+      setupMidtransButton('ewallet');
+      setupUpload();
+    }
+
+    function setupMidtransButton(type) {
+      const btn = document.getElementById('btn-midtrans');
+      if (!btn) return;
+
+      if (snapToken) {
+        btn.onclick = () => loadSnap(snapToken);
+        btn.style.display = 'inline-flex';
+      } else {
+        btn.onclick = async () => {
+          try {
+            btn.textContent = 'Memuat...';
+            btn.disabled = true;
+            const res = await api('/orders/' + orderId + '/midtrans-token');
+            snapToken = res.token;
+            if (res.redirect_url) {
+              location.href = res.redirect_url;
+            } else {
+              loadSnap(res.token);
+            }
+          } catch (e) {
+            toast(e.message);
+            btn.textContent = type === 'va' ? 'Buka Halaman VA' : 'Buka Pembayaran';
+            btn.disabled = false;
+          }
+        };
+        btn.style.display = 'inline-flex';
+      }
+    }
+
+    function setupUpload() {
+      const fileInput = document.getElementById('file-bukti');
+      const dropZone = document.getElementById('drop-zone');
+      const dropIcon = document.getElementById('drop-icon');
+      const preview = document.getElementById('preview');
+      if (!fileInput || !dropZone) return;
+
+      dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('drag-over');
+      });
+      dropZone.addEventListener('dragleave', () => {
+        dropZone.classList.remove('drag-over');
+      });
+      dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('drag-over');
+        if (e.dataTransfer.files.length) {
+          fileInput.files = e.dataTransfer.files;
+          fileInput.dispatchEvent(new Event('change'));
+        }
+      });
+
+      fileInput.onchange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        if (!file.type.startsWith('image/')) {
+          toast('File harus berupa gambar (JPG/PNG)');
+          fileInput.value = '';
+          return;
+        }
+        if (file.size > 5 * 1024 * 1024) {
+          toast('Ukuran file maksimal 5MB');
+          fileInput.value = '';
+          return;
+        }
+
+        const uploadContent = dropZone.querySelector('.pay-drop-content');
+
+        // Preview
+        const reader = new FileReader();
+        reader.onload = (evt) => {
+          preview.innerHTML = `
+            <img src="${evt.target.result}" alt="Preview">
+            <div class="meta">${file.name} · ${(file.size/1024).toFixed(1)} KB</div>
+          `;
+          preview.style.display = 'block';
+          uploadContent.style.display = 'none';
+        };
+        reader.readAsDataURL(file);
+
+        // Upload
+        dropZone.classList.add('uploading');
+        dropZone.style.pointerEvents = 'none';
+
+        try {
+          const fd = new FormData();
+          fd.append('proof', file);
+
+          await api('/orders/' + orderId + '/payment', {
+            method: 'POST',
+            body: fd
+          });
+
+          showSuccessScreen();
+        } catch (err) {
+          toast(err.message);
+          dropZone.classList.remove('uploading');
+          dropZone.style.pointerEvents = '';
+          preview.style.display = 'none';
+          uploadContent.style.display = 'flex';
+          fileInput.value = '';
+        }
+      };
+    }
+
+    function loadSnap(token) {
+      if (window.snap) {
+        window.snap.pay(token, {
+          onSuccess: () => {
+            toast('Pembayaran berhasil!');
+            setTimeout(() => {
+              const code = sessionStorage.getItem('pending_order_code') || orderId;
+              location.href = location.pathname + '?method=midtrans&order_id=' + code + '&status_code=200&transaction_status=settlement';
+            }, 1000);
+          },
+          onPending: () => {
+            toast('Pembayaran tertunda, silakan cek status.');
+            setTimeout(() => {
+              const code = sessionStorage.getItem('pending_order_code') || orderId;
+              location.href = location.pathname + '?method=midtrans&order_id=' + code + '&status_code=200&transaction_status=settlement';
+            }, 1000);
+          },
+          onError: () => toast('Pembayaran gagal, coba lagi.'),
+          onClose: () => toast('Pembayaran dibatalkan.')
+        });
+      } else {
+        const script = document.createElement('script');
+        script.src = 'https://app.sandbox.midtrans.com/snap/snap.js';
+        script.setAttribute('data-client-key', 'SB-Mid-client-lhl7Q7Y33fapXlHU');
+        script.onload = () => loadSnap(token);
+        document.head.appendChild(script);
+      }
+    }
+
+    async function loadVANumber() {
+      try {
+        const res = await api('/orders/' + orderId + '/midtrans-token');
+        const vaBox = document.getElementById('va-box');
+        const btn = document.getElementById('btn-midtrans');
+        if (res.va_numbers && res.va_numbers.length > 0) {
+          let html = '';
+          res.va_numbers.forEach(va => {
+            html += `
+              <div class="pay-va-item">
+                <div class="pay-va-bank">${va.bank.toUpperCase()}</div>
+                <div class="pay-va-number">${va.va_number}</div>
+              </div>
+            `;
+          });
+          vaBox.innerHTML = html;
+        }
+        if (res.redirect_url && btn) {
+          btn.style.display = 'inline-flex';
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    init();
+  </script>
 </body>
 </html>
