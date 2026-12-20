@@ -138,6 +138,37 @@ async function muat() {
       };
     });
 
+    // Tombol Checkout semua — buka halaman checkout per toko (sama seperti "Checkout toko ini")
+    const btnAll = document.querySelector('.btn-checkout-all');
+    if (btnAll) {
+      btnAll.disabled = false;
+      btnAll.onclick = async () => {
+        try {
+          // Ambil alamat default user
+          const addresses = await api('/addresses');
+          const alamat = addresses.find((a) => a.is_default) || addresses[0];
+          if (!alamat) {
+            toast('Tambah alamat dulu sebelum checkout');
+            location.href = ROOT + 'pages/addresses.html';
+            return;
+          }
+
+          const data = await api('/cart');
+          const storeIds = [...new Set(data.items.map((i) => i.store_id))];
+
+          // Simpan antrean toko ke sessionStorage
+          sessionStorage.setItem('checkout_all_address_id', alamat.id);
+          sessionStorage.setItem('checkout_all_store_ids', JSON.stringify(storeIds));
+          sessionStorage.setItem('checkout_all_index', '0');
+
+          // Redirect ke halaman checkout toko pertama
+          location.href = `${ROOT}pages/checkout.html?store=${storeIds[0]}&checkoutAll=1`;
+        } catch (err) {
+          toast(err.message);
+        }
+      };
+    }
+
   } catch (err) {
     isi.innerHTML = `<div class="cart-empty"><p>${esc(err.message)}</p></div>`;
   }

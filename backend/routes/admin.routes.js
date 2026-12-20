@@ -190,7 +190,7 @@ router.get('/admin/payments/pending', async (req, res) => {
        JOIN orders o ON o.id = p.order_id
        JOIN users u ON u.id = o.buyer_id
        JOIN stores s ON s.id = o.store_id
-       WHERE p.status = 'pending' AND p.proof_image IS NOT NULL
+       WHERE p.status IN ('pending', 'held') AND p.proof_image IS NOT NULL
        ORDER BY p.id DESC`
     );
     res.json(rows);

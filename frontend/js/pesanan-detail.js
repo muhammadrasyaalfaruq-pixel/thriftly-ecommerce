@@ -34,12 +34,113 @@ async function muat() {
   }
 
   try {
+    // Midtrans tidak bisa kirim webhook ke localhost. Tanya status langsung
+    // saat pembeli kembali dari halaman bayar, lalu muat ulang detailnya.
+    if (sessionStorage.getItem('midtrans_sync_' + idPesanan)) {
+      sessionStorage.removeItem('midtrans_sync_' + idPesanan);
+      try { await api('/orders/' + idPesanan + '/midtrans-check'); } catch (e) { /* tetap tampilkan detail */ }
+    }
     const o = await api('/orders/' + idPesanan);
     document.title = `${o.order_code} - Detail Pesanan`;
     renderDetail(o);
   } catch (err) {
     isi.innerHTML = `<div class="checkout-empty"><p>${esc(err.message)}</p><a class="btn" href="${ROOT}pages/orders.html">Kembali ke pesanan</a></div>`;
   }
+}
+
+function blokPembayaran(o) {
+  const bayar = o.payment;
+  if (!bayar) return '';
+
+  if (bayar.proof_image && o.status === 'pending_payment') {
+    return `
+      <div class="proof-state waiting">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+        <div>
+          <strong>Bukti terkirim</strong>
+          <p>Admin akan mengonfirmasi pembayaranmu dalam 1×24 jam.</p>
+        </div>
+      </div>`;
+  }
+
+  if (o.status === 'paid') {
+    return `
+      <div class="proof-state success">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+        <div>
+          <strong>Pembayaran berhasil</strong>
+          <p>Pesananmu sudah dibayar. Menunggu penjual memproses.</p>
+        </div>
+      </div>`;
+  }
+
+  if (o.status !== 'pending_payment' || bayar.method === 'cod') return '';
+
+  return `
+    <div class="proof-upload" id="proof-upload">
+      <h3>Upload bukti pembayaran</h3>
+      <p class="muted">Sudah bayar di Midtrans? Kirim screenshot bukti biar admin bisa konfirmasi.</p>
+      <label class="proof-drop" id="proof-drop">
+        <input type="file" id="proof-file" accept="image/*">
+        <div class="proof-drop-content">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>Drag &amp; drop atau klik untuk pilih foto</span>
+          <small>JPG atau PNG, maksimal 5MB</small>
+        </div>
+        <div class="proof-preview" hidden></div>
+      </label>
+      <button class="btn btn-primary" id="proof-kirim" disabled>Kirim bukti</button>
+    </div>`;
+}
+
+function pasangUpload(o) {
+  const input = document.getElementById('proof-file');
+  const drop = document.getElementById('proof-drop');
+  const kirim = document.getElementById('proof-kirim');
+  if (!input || !drop || !kirim) return;
+
+  let file = null;
+
+  const tampil = (f) => {
+    if (!f.type.startsWith('image/')) return toast('File harus berupa gambar (JPG/PNG)');
+    if (f.size > 5 * 1024 * 1024) return toast('Ukuran file maksimal 5MB');
+    file = f;
+    const preview = drop.querySelector('.proof-preview');
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      preview.innerHTML = `<img src="${e.target.result}" alt="Pratinjau bukti"><span>${esc(f.name)} · ${(f.size / 1024).toFixed(0)} KB</span>`;
+      preview.hidden = false;
+      drop.querySelector('.proof-drop-content').hidden = true;
+    };
+    reader.readAsDataURL(f);
+    kirim.disabled = false;
+  };
+
+  input.onchange = () => { if (input.files[0]) tampil(input.files[0]); };
+  drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
+  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+  drop.addEventListener('drop', (e) => {
+    e.preventDefault();
+    drop.classList.remove('over');
+    if (e.dataTransfer.files[0]) tampil(e.dataTransfer.files[0]);
+  });
+
+  kirim.onclick = async () => {
+    if (!file) return;
+    kirim.disabled = true;
+    kirim.textContent = 'Mengirim...';
+    try {
+      const fd = new FormData();
+      fd.append('proof', file);
+      const data = await api('/orders/' + o.id + '/payment', { method: 'POST', body: fd });
+      toast(data.message);
+      muat();
+    } catch (err) {
+      toast(err.message);
+      kirim.disabled = false;
+      kirim.textContent = 'Kirim bukti';
+    }
+  };
 }
 
 function renderDetail(o) {
@@ -104,6 +205,7 @@ function renderDetail(o) {
                 : o.status === 'cancelled' ? '<p class="muted">Pesanan dibatalkan.</p>' : '<p class="muted">Belum ada pembayaran terkonfirmasi.</p>'}
             </div>
           </div>
+          ${blokPembayaran(o)}
         </section>
       </div>
 
@@ -125,6 +227,8 @@ function renderDetail(o) {
         </div>
       </aside>
     </div>`;
+
+  pasangUpload(o);
 
   const btnBatal = document.getElementById('btn-batal');
   if (btnBatal) {

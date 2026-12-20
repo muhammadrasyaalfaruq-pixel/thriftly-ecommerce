@@ -3,6 +3,41 @@
 const idToko = new URLSearchParams(location.search).get('store');
 const isi = document.getElementById('isi');
 
+// Payment method helpers
+function getPaymentIcon(method) {
+  switch (method) {
+    case 'qris':
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="6" y="6" width="5" height="5" rx="1"/><rect x="13" y="6" width="5" height="5" rx="1"/><rect x="6" y="13" width="5" height="5" rx="1"/><rect x="13" y="13" width="5" height="5" rx="1"/></svg>';
+    case 'va':
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="2" y1="9" x2="22" y2="9"/><line x1="7" y1="14" x2="7.01" y2="14"/><line x1="11" y1="14" x2="11.01" y2="14"/><line x1="15" y1="14" x2="15.01" y2="14"/></svg>';
+    case 'ewallet':
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></svg>';
+    case 'cod':
+    default:
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="M12 6v6l4 4"/></svg>';
+  }
+}
+
+function getPaymentLabel(method) {
+  switch (method) {
+    case 'qris': return 'QRIS';
+    case 'va': return 'Virtual Account';
+    case 'ewallet': return 'E-Wallet';
+    case 'cod':
+    default: return 'Bayar di Tempat (COD)';
+  }
+}
+
+function getPaymentSubtitle(method) {
+  switch (method) {
+    case 'qris': return 'Scan QR dengan aplikasi e-wallet/banking';
+    case 'va': return 'Transfer via BCA, BNI, BRI, Mandiri, Permata';
+    case 'ewallet': return 'GoPay, ShopeePay, OVO, Dana, LinkAja';
+    case 'cod':
+    default: return 'Bayar saat barang sampai ke tanganmu';
+  }
+}
+
 function pesan(teks, tombol, tujuan) {
   isi.innerHTML = `
     <div class="checkout-empty">
@@ -47,6 +82,7 @@ async function muat() {
 function tampil(co, alamat) {
   let kurirDipilih = co.couriers[0]?.kode || '';
   let alamatDipilih = (alamat.find((a) => a.is_default) || alamat[0] || {}).id || '';
+  let paymentMethod = 'cod'; // default payment method
 
   isi.innerHTML = `
     <div class="checkout-layout">
@@ -115,15 +151,18 @@ function tampil(co, alamat) {
 
         <!-- Pembayaran -->
         <section class="checkout-section">
-          <header class="checkout-section-title"><span>Pembayaran</span></header>
-          <div class="payment-info">
-            <div class="payment-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="2" y1="14" x2="22" y2="14"/><line x1="6" y1="16" x2="6.01" y2="16"/><line x1="10" y1="16" x2="10.01" y2="16"/></svg>
+          <header class="checkout-section-title"><span>Metode Pembayaran</span></header>
+          <div class="payment-method-summary" id="payment-summary">
+            <div class="payment-method-display ${paymentMethod}" data-method="${paymentMethod}">
+              <div class="payment-display-icon">
+                ${getPaymentIcon(paymentMethod)}
+              </div>
+              <div class="payment-display-info">
+                <strong>${getPaymentLabel(paymentMethod)}</strong>
+                <span class="muted">${getPaymentSubtitle(paymentMethod)}</span>
+              </div>
             </div>
-            <div class="payment-text">
-              <strong>Bayar di tempat (COD) / Transfer Bank / E-Wallet</strong>
-              <p class="muted">Pembayaran diproses setelah pesanan dibuat. Status awal: <strong>Menunggu pembayaran</strong>. Barang langsung dikunci untukmu. Pesanan belum bayar bisa dibatalkan.</p>
-            </div>
+            <button class="btn btn-outline btn-block" id="btn-pilih-bayar">Pilih Pembayaran</button>
           </div>
         </section>
       </div>
@@ -151,6 +190,25 @@ function tampil(co, alamat) {
       const inp = l.querySelector('input');
       l.classList.toggle('selected', inp.checked);
     });
+    // Update payment display
+    updatePaymentDisplay();
+  }
+
+  function updatePaymentDisplay() {
+    const display = document.querySelector('.payment-method-display');
+    if (display) {
+      display.className = 'payment-method-display ' + paymentMethod;
+      display.dataset.method = paymentMethod;
+      display.innerHTML = `
+        <div class="payment-display-icon">
+          ${getPaymentIcon(paymentMethod)}
+        </div>
+        <div class="payment-display-info">
+          <strong>${getPaymentLabel(paymentMethod)}</strong>
+          <span class="muted">${getPaymentSubtitle(paymentMethod)}</span>
+        </div>
+      `;
+    }
   }
 
   // Event delegation untuk radio cards
@@ -159,6 +217,90 @@ function tampil(co, alamat) {
     if (e.target.name === 'alamat') alamatDipilih = Number(e.target.value);
     sinkron();
   };
+
+  // Payment method modal
+  document.getElementById('btn-pilih-bayar').onclick = () => openPaymentModal();
+
+  function openPaymentModal() {
+    const modal = document.createElement('div');
+    modal.className = 'overlay';
+    modal.innerHTML = `
+      <div class="modal modal-payment" role="dialog" aria-modal="true">
+        <button class="close" aria-label="Tutup">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+        <div class="modal-header">
+          <h2>Pilih Metode Pembayaran</h2>
+          <p class="sub">Pilih cara bayar yang paling nyaman buat kamu</p>
+        </div>
+        <div class="payment-modal-options">
+          <label class="payment-modal-card ${paymentMethod === 'qris' ? 'selected' : ''}" data-method="qris">
+            <input type="radio" name="modal-payment" value="qris" ${paymentMethod === 'qris' ? 'checked' : ''}>
+            <div class="payment-modal-icon qris-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="6" y="6" width="5" height="5" rx="1"/><rect x="13" y="6" width="5" height="5" rx="1"/><rect x="6" y="13" width="5" height="5" rx="1"/><rect x="13" y="13" width="5" height="5" rx="1"/></svg>
+            </div>
+            <div class="payment-modal-info">
+              <strong>QRIS</strong>
+              <span>Scan QR dengan aplikasi e-wallet/banking</span>
+            </div>
+          </label>
+          <label class="payment-modal-card ${paymentMethod === 'va' ? 'selected' : ''}" data-method="va">
+            <input type="radio" name="modal-payment" value="va" ${paymentMethod === 'va' ? 'checked' : ''}>
+            <div class="payment-modal-icon va-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="2" y1="9" x2="22" y2="9"/><line x1="7" y1="14" x2="7.01" y2="14"/><line x1="11" y1="14" x2="11.01" y2="14"/><line x1="15" y1="14" x2="15.01" y2="14"/></svg>
+            </div>
+            <div class="payment-modal-info">
+              <strong>Virtual Account</strong>
+              <span>Transfer via BCA, BNI, BRI, Mandiri, Permata</span>
+            </div>
+          </label>
+          <label class="payment-modal-card ${paymentMethod === 'ewallet' ? 'selected' : ''}" data-method="ewallet">
+            <input type="radio" name="modal-payment" value="ewallet" ${paymentMethod === 'ewallet' ? 'checked' : ''}>
+            <div class="payment-modal-icon ewallet-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></svg>
+            </div>
+            <div class="payment-modal-info">
+              <strong>E-Wallet</strong>
+              <span>GoPay, ShopeePay, OVO, Dana, LinkAja</span>
+            </div>
+          </label>
+          <label class="payment-modal-card ${paymentMethod === 'cod' ? 'selected' : ''}" data-method="cod">
+            <input type="radio" name="modal-payment" value="cod" ${paymentMethod === 'cod' ? 'checked' : ''}>
+            <div class="payment-modal-icon cod-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="M12 6v6l4 4"/></svg>
+            </div>
+            <div class="payment-modal-info">
+              <strong>Bayar di Tempat (COD)</strong>
+              <span>Bayar saat barang sampai ke tanganmu</span>
+            </div>
+          </label>
+        </div>
+        <button class="btn btn-block" id="btn-konfirm-bayar">Konfirmasi</button>
+      </div>`;
+    document.body.appendChild(modal);
+
+    const close = () => modal.remove();
+    modal.querySelector('.close').onclick = close;
+    modal.onclick = (e) => { if (e.target === modal) close(); };
+
+    // Handle selection in modal
+    modal.querySelectorAll('.payment-modal-card').forEach(card => {
+      card.onclick = () => {
+        modal.querySelectorAll('.payment-modal-card').forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        card.querySelector('input').checked = true;
+      };
+    });
+
+    modal.querySelector('#btn-konfirm-bayar').onclick = () => {
+      const selected = modal.querySelector('input[name="modal-payment"]:checked');
+      if (selected) {
+        paymentMethod = selected.value;
+        updatePaymentDisplay();
+        close();
+      }
+    };
+  }
 
   // Render summary sidebar
   const summaryEl = document.getElementById('checkout-summary');
@@ -189,21 +331,47 @@ function tampil(co, alamat) {
     try {
       const data = await api('/orders', {
         method: 'POST',
-        body: { store_id: Number(idToko), address_id: alamatDipilih, courier: kurirDipilih },
+        body: { store_id: Number(idToko), address_id: alamatDipilih, courier: kurirDipilih, payment_method: paymentMethod },
       });
 
-      isi.innerHTML = `
-        <div class="checkout-success">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-          <h2>Pesanan berhasil dibuat</h2>
-          <p class="muted">Kode pesanan</p>
-          <div class="order-code">${esc(data.order.order_code)}</div>
-          <p class="order-total">Total ${rupiah(data.order.total_price)} &middot; Status: Menunggu pembayaran</p>
-          <div class="btn-group">
-            <a class="btn" href="${ROOT}pages/orders.html">Lihat pesanan saya</a>
-            <a class="btn btn-outline" href="${ROOT}index.html">Lanjut belanja</a>
-          </div>
-        </div>`;
+      // Jika ini bagian dari "Checkout semua" dan masih ada toko berikutnya
+      const storeIds = JSON.parse(sessionStorage.getItem('checkout_all_store_ids') || '[]');
+      const currentIndex = Number(sessionStorage.getItem('checkout_all_index') || '0');
+      const isCheckoutAll = new URLSearchParams(location.search).get('checkoutAll') === '1';
+
+      if (isCheckoutAll && storeIds.length > 1 && currentIndex < storeIds.length - 1) {
+        // Lanjut ke checkout toko berikutnya
+        sessionStorage.setItem('checkout_all_index', String(currentIndex + 1));
+        const nextStore = storeIds[currentIndex + 1];
+        location.href = `${ROOT}pages/checkout.html?store=${nextStore}&checkoutAll=1`;
+        return;
+      }
+
+      // Bersihkan antrean checkout semua
+      sessionStorage.removeItem('checkout_all_store_ids');
+      sessionStorage.removeItem('checkout_all_index');
+      sessionStorage.removeItem('checkout_all_address_id');
+
+      // Redirect ke halaman payment/proof upload berdasarkan payment method
+      if (paymentMethod === 'cod') {
+        // COD: langsung ke order detail
+        location.href = `${ROOT}pages/order-detail.html?id=${data.order.id}&success=1`;
+      } else {
+        // Simpan order_id supaya payment.html masih tahu pesanan mana kalau
+        // Midtrans redirect kembali tanpa parameter URL.
+        sessionStorage.setItem('pending_order_id', data.order.id);
+        sessionStorage.setItem('pending_order_code', data.order.order_code);
+        sessionStorage.setItem('pending_order_method', paymentMethod);
+        sessionStorage.setItem('pending_order_token', data.snap_token || '');
+
+        if (data.redirect_url) {
+          // Midtrans: redirect langsung ke halaman pembayaran Midtrans (Snap redirect)
+          location.href = data.redirect_url;
+        } else {
+          // Fallback ke halaman payment lokal
+          location.href = `${ROOT}pages/payment.html?order_id=${data.order.id}&method=${paymentMethod}&snap_token=${data.snap_token || ''}`;
+        }
+      }
     } catch (err) {
       toast(err.message);
       tombol.disabled = false;
