@@ -16,49 +16,69 @@
         <div>
           <p class="seller-eyebrow">Ruang jualanmu</p>
           <h1 id="sapa">Dashboard</h1>
-          <p class="seller-intro">Pantau produk dan pesanan tokomu dari satu tempat.</p>
+          <p class="seller-intro">Pantau produk dan pesanan toko dari satu tempat.</p>
         </div>
         <a class="btn seller-add" href="./product-form.html"><span aria-hidden="true">＋</span> Tambah produk</a>
       </div>
 
       <div class="seller-stats">
-        <article class="seller-stat seller-stat-featured">
+        <article class="seller-stat seller-stat-sales">
           <div class="seller-stat-top"><span>Penjualan bulan ini</span><span class="seller-stat-icon" aria-hidden="true">↗</span></div>
           <strong id="seller-sales-total">—</strong>
-          <small>Total pesanan berstatus dibayar bulan ini</small>
+          <small>Total pesanan dibayar bulan ini</small>
         </article>
-        <article class="seller-stat">
+        <article class="seller-stat seller-stat-products">
           <div class="seller-stat-top"><span>Produk aktif</span><span class="seller-stat-icon" aria-hidden="true">◇</span></div>
           <strong id="seller-active-products">—</strong>
           <small>Produk tersedia di toko</small>
         </article>
-        <article class="seller-stat seller-stat-alert">
+        <article class="seller-stat seller-stat-shipping">
           <div class="seller-stat-top"><span>Perlu dikirim</span><span class="seller-stat-icon" aria-hidden="true">⌁</span></div>
           <strong id="seller-needs-shipping">—</strong>
           <small>Pesanan menunggu pengiriman</small>
         </article>
+        <article class="seller-stat seller-stat-orders">
+          <div class="seller-stat-top"><span>Pesanan baru</span><span class="seller-stat-icon" aria-hidden="true">○</span></div>
+          <strong id="seller-new-orders">—</strong>
+          <small>Pesanan menunggu pembayaran</small>
+        </article>
       </div>
 
       <div class="seller-content-grid">
-        <section class="panel-card seller-products">
+        <section class="panel-card seller-products-card">
           <div class="seller-card-head">
-            <div><h2>Produk terbaru</h2><p>Produk terakhir yang ditambahkan ke tokomu</p></div>
+            <div><h2>Produk terbaru</h2><p>Produk terakhir yang ditambahkan ke toko</p></div>
             <a href="./product-form.html" class="seller-text-link">Tambah produk <span aria-hidden="true">↗</span></a>
           </div>
-          <div class="seller-table-wrap">
-            <table class="tbl seller-table" id="seller-products-table">
-              <thead><tr><th>Produk</th><th>Harga</th><th>Stok</th><th>Status</th></tr></thead>
-              <tbody><tr><td colspan="4" class="seller-table-message">Memuat produk tokomu...</td></tr></tbody>
-            </table>
+          <div class="seller-products-grid" id="seller-products-grid">
+            <div class="seller-skeleton-grid" id="seller-products-skeleton">
+              <div class="seller-skeleton-card"></div>
+              <div class="seller-skeleton-card"></div>
+              <div class="seller-skeleton-card"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel-card seller-recent-orders-card">
+          <div class="seller-card-head">
+            <div><h2>Pesanan terbaru</h2><p>Pesanan masuk terakhir di toko</p></div>
+            <a href="./orders.html" class="seller-text-link">Lihat semua pesanan <span aria-hidden="true">↗</span></a>
+          </div>
+          <div id="seller-recent-orders">
+            <div class="seller-skeleton-list" id="seller-orders-skeleton">
+              <div class="seller-skeleton-row"></div>
+              <div class="seller-skeleton-row"></div>
+            </div>
           </div>
         </section>
 
         <aside class="seller-quick-panel">
-          <h2>Kelola tokomu</h2>
-          <p>Pilih yang ingin kamu kerjakan.</p>
-          <a href="./product-form.html" class="seller-quick-link"><span class="seller-quick-icon">＋</span><span><strong>Tambah produk</strong><small>Pasang barang baru</small></span><span class="seller-quick-arrow">↗</span></a>
-          <a href="./orders.html" class="seller-quick-link"><span class="seller-quick-icon">⌁</span><span><strong>Pesanan masuk</strong><small>Cek dan kirim pesanan</small></span><span class="seller-quick-arrow">↗</span></a>
-          <a href="./offers.html" class="seller-quick-link"><span class="seller-quick-icon">◇</span><span><strong>Tawaran pembeli</strong><small>Kelola negosiasi harga</small></span><span class="seller-quick-arrow">↗</span></a>
+          <h2>Kelola toko</h2>
+          <p>Pilih yang ingin dikerjakan.</p>
+          <a href="./store.html" class="seller-quick-link"><span class="seller-quick-icon">🏪</span><span><strong>Buka toko</strong><small>Atur profil toko kamu</small></span><span class="seller-quick-arrow">↗</span></a>
+        <a href="./product-form.html" class="seller-quick-link"><span class="seller-quick-icon">＋</span><span><strong>Tambah produk</strong><small>Pasang barang baru</small></span><span class="seller-quick-arrow">↗</span></a>
+        <a href="./orders.html" class="seller-quick-link"><span class="seller-quick-icon">⌁</span><span><strong>Pesanan masuk</strong><small>Cek dan kirim pesanan</small></span><span class="seller-quick-arrow">↗</span></a>
+        <a href="./offers.html" class="seller-quick-link"><span class="seller-quick-icon">◇</span><span><strong>Tawaran pembeli</strong><small>Kelola negosiasi harga</small></span><span class="seller-quick-arrow">↗</span></a>
         </aside>
       </div>
     </section>

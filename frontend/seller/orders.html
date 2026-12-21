@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Pesanan Masuk - Thriftly</title>
+  <title>Pesanan Masuk - Thriftly Seller</title>
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/panel.css">
   <link rel="stylesheet" href="../css/seller.css">
@@ -11,14 +11,31 @@
 <body data-root="../" data-halaman="pesanan">
   <div class="panel">
     <aside id="panel-side" class="panel-side"></aside>
-
-    <section id="panel-isi" class="panel-main">
-      <div class="panel-head">
-        <h1>Pesanan masuk</h1>
+    <section id="panel-isi" class="panel-main seller-dashboard">
+      <div class="panel-head seller-head">
+        <div>
+          <p class="seller-eyebrow">Penjual · Pesanan</p>
+          <h1>Pesanan Masuk</h1>
+          <p class="seller-intro">Kelola pesanan dari pembeli dan update pengiriman.</p>
+        </div>
+        <div class="nego-stat-chip">
+          <span class="chip-label">Pesanan tertunda</span>
+          <b id="orders-pending-count">0</b>
+        </div>
       </div>
 
-      <div id="list-pesanan" class="panel-card">
-        <p class="tengah">Memuat pesanan...</p>
+      <div class="seller-orders-empty" id="orders-empty" style="display: none;">
+        <div class="seller-empty-icon">📭</div>
+        <h2>Belum ada pesanan masuk</h2>
+        <p>Pesanan pembeli akan muncul di sini saat ada transaksi baru.</p>
+      </div>
+
+      <div class="seller-orders-list" id="seller-orders-list">
+        <div class="seller-skeleton-list" id="orders-skeleton">
+          <div class="seller-skeleton-row"></div>
+          <div class="seller-skeleton-row"></div>
+          <div class="seller-skeleton-row"></div>
+        </div>
       </div>
     </section>
   </div>
