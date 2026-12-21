@@ -6,27 +6,46 @@
   <title>Tawaran Masuk - Thriftly Seller</title>
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/panel.css">
+  <link rel="stylesheet" href="../css/seller.css">
 </head>
 <body data-root="../">
   <div class="panel">
     <aside id="panel-side" class="panel-side"></aside>
-    <section id="panel-isi" class="panel-main">
-      <div class="panel-head">
+    <section id="panel-isi" class="panel-main seller-dashboard">
+      <div class="panel-head seller-head">
         <div>
-          <p class="seller-eyebrow">Penjual</p>
+          <p class="seller-eyebrow">Penjual · Negosiasi</p>
           <h1>Tawaran Masuk</h1>
+          <p class="seller-intro">Kelola tawaran harga dari pembeli untuk produk kamu.</p>
+        </div>
+        <div class="nego-stat-chip">
+          <span class="chip-label">Tawaran tertunda</span>
+          <b id="nego-pending-count">0</b>
         </div>
       </div>
 
-      <div class="panel-card seller-products">
-        <div class="seller-card-head">
-          <div>
-            <h2>Daftar Negosiasi Pembeli</h2>
-            <p>Kelola tawaran harga dari pembeli untuk produk kamu</p>
-          </div>
+      <div id="nego-empty" class="nego-empty" style="display: none;">
+        <div class="nego-empty-icon">💬</div>
+        <h2>Belum ada tawaran masuk</h2>
+        <p>Pembeli belum mengajukan penawaran harga untuk produk kamu.</p>
+        <a href="./product-form.html" class="nego-empty-link">Tambah produk <span aria-hidden>→</span></a>
+      </div>
+
+      <div class="nego-list">
+        <div class="nego-list-head">
+          <div class="nego-col nego-col-product">Produk</div>
+          <div class="nego-col nego-col-asli">Harga Asli</div>
+          <div class="nego-col nego-col-tawaran">Tawaran</div>
+          <div class="nego-col nego-col-pembeli">Pembeli</div>
+          <div class="nego-col nego-col-status">Status</div>
+          <div class="nego-col nego-col-aksi">Aksi</div>
         </div>
-        <div id="list-nego">
-          <p class="seller-table-message">Memuat data...</p>
+        <div class="nego-list-body" id="list-nego">
+          <div class="nego-skeleton" id="nego-skeleton">
+            <div class="nego-skeleton-line"></div>
+            <div class="nego-skeleton-line"></div>
+            <div class="nego-skeleton-line"></div>
+          </div>
         </div>
       </div>
     </section>

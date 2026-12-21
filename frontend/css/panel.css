@@ -489,8 +489,129 @@
 
 .form-error { color: var(--red); font-size: 13px; margin-top: 12px; min-height: 20px; }
 
+/* --- Sidebar panel hitam elegan (thrifting premium) --- */
+.panel-side {
+  background: #0a0a0a;
+  color: #fff;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid #1a1a1a;
+}
+.panel-side-inner {
+  padding: 28px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.panel-side .logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #fff;
+  font-size: 21px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  margin-bottom: 8px;
+}
+.panel-side .logo i {
+  color: #e2574c;
+  filter: drop-shadow(0 2px 4px rgba(226,87,76,.35));
+}
+.panel-side .sub {
+  color: #8a8a8a;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin: 0 0 24px;
+}
+.panel-side nav { flex: 1; }
+.panel-side a.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #b3b3b3;
+  margin-bottom: 6px;
+  text-decoration: none;
+  transition: all .22s ease;
+  border: 1px solid transparent;
+  background: rgba(255,255,255,.02);
+}
+.panel-side a.item:hover {
+  background: rgba(226,87,76,.08);
+  color: #fff;
+  border-color: rgba(226,87,76,.35);
+  transform: translateX(3px);
+}
+.panel-side a.item.on {
+  background: rgba(226,87,76,.12);
+  color: #fff;
+  border-color: #e2574c;
+  box-shadow: 0 4px 12px rgba(226,87,76,.18);
+}
+.panel-side a.item .item-icon {
+  font-size: 15px;
+  width: 20px;
+  text-align: center;
+  flex-shrink: 0;
+}
+.panel-side .menu-divider {
+  height: 1px;
+  background: #1a1a1a;
+  margin: 22px 0;
+  border: none;
+}
+.panel-side .keluar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #8a8a8a;
+  text-decoration: none;
+  border: 1px solid #1a1a1a;
+  transition: all .22s ease;
+  background: rgba(255,255,255,.02);
+  margin-top: 0;
+}
+.panel-side .keluar:hover {
+  background: rgba(255,255,255,.05);
+  color: #fff;
+  border-color: #333;
+}
+
+/* Map ikon per menu */
+.panel-side a.item[data-menu="dashboard"] .item-icon { content: "📊"; }
+.panel-side a.item[data-menu="buka-toko"] .item-icon { content: "🏪"; }
+.panel-side a.item[data-menu="produk"] .item-icon { content: "📦"; }
+.panel-side a.item[data-menu="nego"] .item-icon { content: "◇"; }
+.panel-side a.item[data-menu="pesanan"] .item-icon { content: "📭"; }
+
 @media (max-width: 760px) {
-  .form-grid { grid-template-columns: 1fr; gap: 0; }
-  .panel-head { flex-direction: column; align-items: flex-start; gap: 16px; }
-  .panel-head > div { width: 100%; }
+  .panel { grid-template-columns: 1fr; }
+  .panel-main { padding: 20px 16px; }
+  .panel-side { border-right: 0; border-bottom: 1px solid #1a1a1a; }
+  .panel-side-inner { padding: 18px 16px; }
+  .panel-side nav { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none; }
+  .panel-side nav::-webkit-scrollbar { display: none; }
+  .panel-side a.item {
+    flex: 0 0 auto;
+    margin-bottom: 0;
+    margin-right: 8px;
+    justify-content: center;
+    text-align: center;
+    padding: 10px 14px;
+  }
+  .panel-side a.item .item-icon { display: block; font-size: 16px; width: auto; }
+  .panel-side a.item span { display: none; }
+  .panel-side .menu-divider { display: none; }
+  .panel-side .keluar { justify-content: center; }
 }

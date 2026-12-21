@@ -300,6 +300,7 @@ const MENU_PANEL = {
     ['buka-toko', 'Buka Toko', 'seller/store.html'],
     ['produk', 'Tambah Produk', 'seller/product-form.html'],
     ['nego', 'Tawaran Masuk', 'seller/offers.html'],
+    ['pesanan', 'Pesanan Masuk', 'seller/orders.html'],
   ] },
   admin: { judul: 'Panel Admin', menu: [
     ['dashboard', 'Ringkasan', 'admin/dashboard.html'],
@@ -318,8 +319,10 @@ function renderPanel(jenis, aktif) {
   document.getElementById('panel-side').innerHTML = `
     <a class="logo" href="${ROOT}index.html"><i>&hearts;</i> thriftly</a>
     <div class="sub">${p.judul}</div>
-    ${p.menu.map(([kunci, nama, url]) =>
-      `<a class="item ${kunci === aktif ? 'on' : ''}" href="${ROOT}${url}">${nama}</a>`).join('')}
+    ${p.menu.map(([kunci, nama, url]) => {
+      const icon = { dashboard: '📊', 'buka-toko': '🏪', produk: '📦', nego: '◇', pesanan: '📭' }[kunci] || '';
+      return `<a class="item ${kunci === aktif ? 'on' : ''}" data-menu="${kunci}" href="${ROOT}${url}"><span class="item-icon">${icon}</span>${nama}</a>`;
+    }).join('')}
     <a class="keluar" href="${ROOT}index.html">&larr; Kembali ke toko</a>`;
 
   if (!boleh) {

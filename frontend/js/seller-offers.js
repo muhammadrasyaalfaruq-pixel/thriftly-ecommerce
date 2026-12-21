@@ -2,41 +2,80 @@
 
 if (renderPanel('seller', 'nego')) {
   let negoList = [];
+  let isLoading = true;
+
+  const elCount = document.getElementById('nego-pending-count');
+  const elEmpty = document.getElementById('nego-empty');
+  const elList = document.getElementById('list-nego');
+  const elSkeleton = document.getElementById('nego-skeleton');
 
   async function loadNego() {
     try {
+      isLoading = true;
+      elSkeleton.style.display = 'block';
+      elList.innerHTML = '';
+      elEmpty.style.display = 'none';
+
       negoList = await api('/seller/offers');
+
+      isLoading = false;
+      elSkeleton.style.display = 'none';
       renderNego();
     } catch (err) {
+      isLoading = false;
+      elSkeleton.style.display = 'none';
       toast('Gagal memuat tawaran: ' + err.message);
     }
   }
 
+  function statusBadge(status) {
+    const map = {
+      pending: 'seller-badge-pending',
+      accepted: 'seller-badge-paid',
+      rejected: 'seller-badge-rejected',
+      shipped: 'seller-badge-shipped',
+      delivered: 'seller-badge-delivered'
+    };
+    const cls = map[status] || 'seller-badge-pending';
+    return `<span class="seller-badge ${cls}">${esc(status)}</span>`;
+  }
+
   function renderNego() {
-    const box = document.getElementById('list-nego');
+    const pending = negoList.filter((n) => n.status === 'pending').length;
+    elCount.textContent = pending;
+
     if (!negoList.length) {
-      box.innerHTML = '<p class="muted">Belum ada tawaran masuk.</p>';
+      elEmpty.style.display = 'block';
       return;
     }
+    elEmpty.style.display = 'none';
 
-    box.innerHTML = negoList.map((n) => `
-      <div class="offer-card">
-        <div>Produk: <b>${esc(n.product_name)}</b></div>
-        <div>Harga asli: ${rupiah(n.product_price)}</div>
-        <div>Tawaran dari <b>${esc(n.buyer_name)}</b>: <b style="color:#2e7d32">${rupiah(n.offer_price)}</b></div>
-        <div class="muted">Status: ${esc(n.status)}</div>
-        ${n.status === 'pending' ? `
-          <div class="offer-actions">
-            <button class="btn btn-acc" onclick="putuskan(${n.id}, 'accept')">Terima</button>
-            <button class="btn btn-rej" onclick="putuskan(${n.id}, 'reject')">Tolak</button>
-          </div>
-        ` : ''}
+    elList.innerHTML = negoList.map((n) => `
+      <div class="nego-offer-card">
+        <div class="nego-col nego-col-product" data-label="Produk">
+          <div class="nego-product-title">${esc(n.product_name)}</div>
+          <div class="nego-product-meta">#${esc(n.product_code || '-')}</div>
+        </div>
+        <div class="nego-col nego-col-asli" data-label="Harga Asli">${rupiah(n.product_price)}</div>
+        <div class="nego-col nego-col-tawaran" data-label="Tawaran"><strong class="nego-offer-price">${rupiah(n.offer_price)}</strong></div>
+        <div class="nego-col nego-col-pembeli" data-label="Pembeli">${esc(n.buyer_name)}</div>
+        <div class="nego-col nego-col-status" data-label="Status">${statusBadge(n.status)}</div>
+        <div class="nego-col nego-col-aksi" data-label="Aksi">
+          ${n.status === 'pending'
+            ? `
+              <button class="nego-btn nego-btn-acc" onclick="putuskan(${n.id}, 'accept')">Terima</button>
+              <button class="nego-btn nego-btn-rej" onclick="putuskan(${n.id}, 'reject')">Tolak</button>
+            `
+            : `<span class="nego-action-done">Selesai</span>`}
+        </div>
       </div>
     `).join('');
   }
 
   window.putuskan = async (id, action) => {
-    const teks = action === 'accept' ? 'Terima tawaran ini? Harga produk akan berubah.' : 'Tolak tawaran ini?';
+    const teks = action === 'accept'
+      ? 'Terima tawaran ini? Harga produk akan diperbarui.'
+      : 'Tolak tawaran ini?';
     if (!confirm(teks)) return;
 
     try {
@@ -44,10 +83,10 @@ if (renderPanel('seller', 'nego')) {
         method: 'PATCH',
         body: { action }
       });
-      toast(res.message);
+      toast(res.message || (action === 'accept' ? 'Tawaran diterima.' : 'Tawaran ditolak.'));
       loadNego();
     } catch (err) {
-      toast(err.message);
+      toast(err.message || 'Gagal memproses tawaran.');
     }
   };
 
